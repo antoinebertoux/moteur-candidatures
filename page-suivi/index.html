@@ -155,6 +155,24 @@ dialog.texte .fiche{border-top:0}
 .opts .why{font-size:12px;color:var(--warn)}
 .opts input[type=text]{max-width:320px}
 .opts fieldset{border:0;margin:0;padding:0;min-width:0}
+/* Contacts view (PAGE-80 to PAGE-92). */
+.views{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.views button{border:0;border-radius:0;padding:5px 12px;background:var(--surface)}
+.views button+button{border-left:1px solid var(--line)}
+.views button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.card.c-headhunter{border-left-color:var(--warn)}
+.card.c-manager{border-left-color:var(--ok)}
+.card.c-equipe,.card.c-rh,.card.c-autre{border-left-color:var(--accent)}
+.li-bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--muted)}
+.li-bar .num{font-family:var(--mono);color:var(--ink)}
+.li-bar .num.full{color:var(--bad)}
+.counter{font-family:var(--mono);font-size:11px;color:var(--muted);align-self:flex-end}
+.counter.over{color:var(--bad)}
+.hist{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.tick-in{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.tick-in input{margin:0;width:auto}
+select[multiple]{min-height:96px}
+.filters label.tick-in{font-size:13px}
 @media (prefers-reduced-motion:no-preference){button{transition:border-color .15s,background .15s}}
 </style>
 </head>
@@ -166,6 +184,7 @@ dialog.texte .fiche{border-top:0}
       <p class="sub" id="sub" data-i18n="loading">Loading…</p>
     </div>
     <div class="row">
+      <div class="views" id="views" role="group" data-i18n-aria="view_aria" aria-label="View"><button type="button" data-view="candidatures" aria-pressed="true" data-i18n="view_applications">Applications</button><button type="button" data-view="contacts" aria-pressed="false" data-i18n="view_contacts">Contacts</button></div>
       <div class="lang" id="lang">
         <button type="button" id="lang-btn" class="ghost lang-btn" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="lang_label" data-i18n-title="lang_label"><span class="flag" id="lang-flag"></span><span id="lang-code">EN</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
         <ul id="lang-menu" class="lang-menu" role="listbox" hidden></ul>
@@ -226,6 +245,7 @@ dialog.texte .fiche{border-top:0}
     <div class="fiche opts" id="opt-body"></div>
   </dialog>
 
+  <div id="v-cand" style="display:contents">
   <nav class="pipeline" id="pipeline" data-i18n-aria="steps_aria" aria-label="Steps"></nav>
 
   <div class="row filters">
@@ -245,6 +265,41 @@ dialog.texte .fiche{border-top:0}
     <div class="tablewrap"><table id="stats"></table></div>
     <p class="sub" data-i18n="compare_hint"></p>
   </section>
+  </div>
+
+  <div id="v-cont" style="display:none">
+  <section class="panel" id="c-add-panel" hidden>
+    <h2 data-i18n="c_new">New contact</h2>
+    <form id="c-add-form">
+      <div class="grid2">
+        <label><span data-i18n="c_f_name">Name</span><input type="text" id="cf-nom" required></label>
+        <label><span data-i18n="c_f_org">Organisation (company or firm)</span><input type="text" id="cf-organisation" required></label>
+        <label><span data-i18n="c_f_role">Role</span><input type="text" id="cf-role"></label>
+        <label><span data-i18n="c_f_type">Type</span><select id="cf-type"></select></label>
+        <label><span data-i18n="c_f_linkedin">LinkedIn profile</span><input type="url" id="cf-linkedin" placeholder="https://www.linkedin.com/in/…"></label>
+        <label><span data-i18n="c_f_email">Professional e-mail</span><input type="text" id="cf-email"></label>
+        <label><span data-i18n="c_f_priority">Priority</span><select id="cf-priorite"></select></label>
+        <label><span data-i18n="c_f_apps">Linked applications</span><select id="cf-candidatures" multiple></select></label>
+      </div>
+      <label class="tick-in" style="margin-top:10px"><input type="checkbox" id="cf-entrant"> <span data-i18n="c_f_inbound">They contacted me</span></label>
+      <label style="margin-top:10px"><span data-i18n="f_notes">Notes</span><textarea id="cf-notes"></textarea></label>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" type="submit" data-i18n="save">Save</button>
+        <button type="button" id="c-add-cancel" class="ghost" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+  <div id="li-pause" style="display:none"></div>
+  <div class="li-bar" id="li-bar"></div>
+  <nav class="pipeline" id="c-pipeline" data-i18n-aria="steps_aria" aria-label="Steps"></nav>
+  <div class="row filters">
+    <select id="cflt-type" data-i18n-aria="c_f_type" aria-label="Type"></select>
+    <select id="cflt-prio" data-i18n-aria="c_f_priority" aria-label="Priority"></select>
+    <label class="tick-in"><input type="checkbox" id="cflt-due"> <span data-i18n="c_flt_due">Action due</span></label>
+    <input type="text" id="cflt-q" data-i18n-placeholder="c_search_ph" data-i18n-aria="search_aria" placeholder="Search a name, an organisation, a role" aria-label="Search">
+  </div>
+  <div class="list" id="c-list"></div>
+  </div>
 </div>
 
 <script>
@@ -339,7 +394,34 @@ en:{
   sec_recherche_enseignement:"Research and education",sec_conseil:"Consulting",sec_esn:"IT services",
   sec_interim_rh:"Staffing and HR",sec_btp_immobilier:"Construction and real estate",
   sec_agroalimentaire:"Food industry",sec_economie_sociale:"Social economy, NGOs",size_public:"Public sector",
-  size_grand_groupe:"Large companies (500+)",size_pme:"SMEs (under 500)",size_startup:"Start-ups"
+  size_grand_groupe:"Large companies (500+)",size_pme:"SMEs (under 500)",size_startup:"Start-ups",
+  view_aria:"View",view_applications:"Applications",view_contacts:"Contacts",
+  c_new:"New contact",c_f_name:"Name",c_f_org:"Organisation (company or firm)",c_f_role:"Role",c_f_type:"Type",c_f_linkedin:"LinkedIn profile",
+  c_f_email:"Professional e-mail",c_f_priority:"Priority",c_f_apps:"Linked applications",c_f_inbound:"They contacted me",c_flt_due:"Action due",
+  c_search_ph:"Search a name, an organisation, a role",
+  cstatus_propose:"Proposed",cstatus_a_contacter:"To contact",cstatus_invite:"Invited",cstatus_contacte:"Messaged",cstatus_en_discussion:"In discussion",cstatus_clos:"Closed",
+  ctype_headhunter:"Headhunter",ctype_manager:"Manager",ctype_equipe:"Team",ctype_rh:"HR",ctype_autre:"Other",
+  cflt_all_types:"All types",cflt_all_prio:"All priorities",prio_haute:"High priority",prio_normale:"Normal priority",
+  issue_appel:"Call or meeting held",issue_candidature:"Led to an application",issue_pas_interesse:"Not interested",issue_sans_reponse:"No reply",issue_ecarte:"Not kept",
+  c_act_keep:"Keep",c_act_discard:"Not this one",c_act_prio_high:"High priority",c_act_prio_normal:"Normal priority",c_act_invited:"Invited",c_act_messaged:"Messaged",
+  c_act_accepted:"Accepted",c_act_replied:"Replied",c_act_followed:"Followed up",c_act_close:"Close",c_act_reopen:"Reopen",c_act_validate:"Validate the drafts",
+  c_sent_self:"I sent it myself:",c_why_close:"How did it end?",
+  chip_inbound:"Contacted me",chip_drafts_write:"Drafts to write",chip_drafts_validate:"Drafts to validate",chip_ready:"Ready to send",
+  due_message:"Connected — message to send",due_followup:"Follow-up due",due_close:"To close?",
+  c_angle:"Angle",c_source:"Source",c_profile:"LinkedIn profile",c_apps:"Linked applications:",c_no_apps:"none",
+  c_fld_channel:"Channel",channel_linkedin:"LinkedIn",channel_email:"E-mail",
+  c_fld_note_toggle:"Invitation with a note",c_fld_note:"Invitation note (at most 200 characters)",
+  c_fld_message:"Message after acceptance (for an e-mail: subject on the first line)",c_fld_followup:"Follow-up",c_fld_hist_add:"Add a line to the history",
+  c_hist:"History",c_validated:"Drafts validated on {d}.",c_note_too_long:"The invitation note is longer than 200 characters.",
+  c_need_message:"Write the message first (and the note, if the invitation carries one).",c_copy_message:"Copy the message",c_copied:"Message copied.",
+  li_inv_today:"Invitations today",li_inv_week:"over 7 days",li_msg_today:"LinkedIn messages today",
+  li_paused:"LinkedIn paused until {d}",li_lift:"Lift the pause",li_lift_confirm:"Confirm: lift the pause",
+  c_list_loading:"Loading contacts…",c_list_empty:"No contact yet. Add one, or let the Emploi 6 task propose some.",
+  c_dup:"This person is already in the contacts.",c_added:"Contact added.",c_err_linkedin:"The LinkedIn profile must start with http:// or https://.",
+  c_sub_one:"{n} contact, {d} with an action due",c_sub_other:"{n} contacts, {d} with an action due",
+  chip_contacts:"Contacts ({n})",act_find_contacts:"Find contacts",chip_contacts_requested:"Contacts requested",
+  contacts_requested:"Request recorded: the Emploi 6 task will look for contacts at its next run.",c_unknown:"Unknown person",
+  c_on_invite:"invited {d}",c_on_connect:"connected {d}",c_on_message:"messaged {d}",c_on_followup:"followed up {d}",c_on_reply:"replied {d}"
 },
 fr:{
   title:"Suivi des candidatures",loading:"Chargement…",lang_label:"Langue",
@@ -428,7 +510,34 @@ fr:{
   sec_esn:"ESN (services numériques)",sec_interim_rh:"Intérim et RH",sec_btp_immobilier:"BTP et immobilier",
   sec_agroalimentaire:"Agroalimentaire",sec_economie_sociale:"Économie sociale, associations",
   size_public:"Service public",size_grand_groupe:"Grandes entreprises (500 et plus)",
-  size_pme:"PME (moins de 500)",size_startup:"Start-ups"
+  size_pme:"PME (moins de 500)",size_startup:"Start-ups",
+  view_aria:"Vue",view_applications:"Candidatures",view_contacts:"Contacts",
+  c_new:"Nouveau contact",c_f_name:"Nom",c_f_org:"Organisation (entreprise ou cabinet)",c_f_role:"Fonction",c_f_type:"Type",c_f_linkedin:"Profil LinkedIn",
+  c_f_email:"E-mail professionnel",c_f_priority:"Priorité",c_f_apps:"Candidatures liées",c_f_inbound:"Cette personne m'a contacté",c_flt_due:"Action à faire",
+  c_search_ph:"Rechercher un nom, une organisation, une fonction",
+  cstatus_propose:"Proposés",cstatus_a_contacter:"À contacter",cstatus_invite:"Invités",cstatus_contacte:"Contactés",cstatus_en_discussion:"En discussion",cstatus_clos:"Clos",
+  ctype_headhunter:"Chasseur de têtes",ctype_manager:"Manager",ctype_equipe:"Équipe",ctype_rh:"RH",ctype_autre:"Autre",
+  cflt_all_types:"Tous les types",cflt_all_prio:"Toutes les priorités",prio_haute:"Priorité haute",prio_normale:"Priorité normale",
+  issue_appel:"Appel ou rendez-vous fait",issue_candidature:"A mené à une candidature",issue_pas_interesse:"Pas intéressé",issue_sans_reponse:"Sans réponse",issue_ecarte:"Écarté",
+  c_act_keep:"Garder",c_act_discard:"Pas celui-là",c_act_prio_high:"Priorité haute",c_act_prio_normal:"Priorité normale",c_act_invited:"Invité",c_act_messaged:"Contacté",
+  c_act_accepted:"A accepté",c_act_replied:"A répondu",c_act_followed:"Relancé",c_act_close:"Clore",c_act_reopen:"Rouvrir",c_act_validate:"Valider les brouillons",
+  c_sent_self:"Je l'ai envoyé moi-même :",c_why_close:"Comment ça s'est terminé ?",
+  chip_inbound:"M'a contacté",chip_drafts_write:"Brouillons à rédiger",chip_drafts_validate:"Brouillons à valider",chip_ready:"Prêt à envoyer",
+  due_message:"Connecté — message à envoyer",due_followup:"Relance à faire",due_close:"À clore ?",
+  c_angle:"Angle",c_source:"Source",c_profile:"Profil LinkedIn",c_apps:"Candidatures liées :",c_no_apps:"aucune",
+  c_fld_channel:"Canal",channel_linkedin:"LinkedIn",channel_email:"E-mail",
+  c_fld_note_toggle:"Invitation avec une note",c_fld_note:"Note d'invitation (200 caractères au plus)",
+  c_fld_message:"Message après acceptation (pour un e-mail : objet sur la première ligne)",c_fld_followup:"Relance",c_fld_hist_add:"Ajouter une ligne à l'historique",
+  c_hist:"Historique",c_validated:"Brouillons validés le {d}.",c_note_too_long:"La note d'invitation dépasse 200 caractères.",
+  c_need_message:"Écris d'abord le message (et la note, si l'invitation en porte une).",c_copy_message:"Copier le message",c_copied:"Message copié.",
+  li_inv_today:"Invitations aujourd'hui",li_inv_week:"sur 7 jours",li_msg_today:"Messages LinkedIn aujourd'hui",
+  li_paused:"LinkedIn en pause jusqu'au {d}",li_lift:"Lever la pause",li_lift_confirm:"Confirmer : lever la pause",
+  c_list_loading:"Chargement des contacts…",c_list_empty:"Aucun contact pour l'instant. Ajoutes-en un, ou laisse la tâche Emploi 6 en proposer.",
+  c_dup:"Cette personne est déjà dans les contacts.",c_added:"Contact ajouté.",c_err_linkedin:"Le profil LinkedIn doit commencer par http:// ou https://.",
+  c_sub_one:"{n} contact, dont {d} avec une action à faire",c_sub_other:"{n} contacts, dont {d} avec une action à faire",
+  chip_contacts:"Contacts ({n})",act_find_contacts:"Trouver des contacts",chip_contacts_requested:"Contacts demandés",
+  contacts_requested:"Demande enregistrée : la tâche Emploi 6 cherchera des contacts à son prochain passage.",c_unknown:"Personne inconnue",
+  c_on_invite:"invité le {d}",c_on_connect:"connecté le {d}",c_on_message:"contacté le {d}",c_on_followup:"relancé le {d}",c_on_reply:"a répondu le {d}"
 }
 };
 // Flags are drawn as SVG so that they look the same on every system (emoji flags do not
@@ -461,7 +570,10 @@ function moteurLabel(m){return t("engine_"+(MOTEURS.indexOf(m)>=0?m:"manuel"));}
 // Refusal reasons (PAGE-10): same codes as REASONS in moteur/refusal.py.
 var MOTIFS=["competences","trop_senior","trop_junior","salaire","lieu","secteur","conseil","ml_pur","entreprise","doublon","autre"];
 function motifLabel(c){return c?t("reason_"+(MOTIFS.indexOf(c)>=0?c:"autre")):"";}
-var state={docs:[],loaded:false,tab:"a_traiter",open:null,drafts:{},confirmDel:null,refusing:null,msg:null,refusFold:true};
+// The view shown (PAGE-80) is kept like the language: in the database and in the browser.
+var VUE_KEY="suivi.vue";
+var vueInitiale=(function(){try{return localStorage.getItem(VUE_KEY)==="contacts"?"contacts":"candidatures";}catch(_){return "candidatures";}})();
+var state={view:vueInitiale,docs:[],loaded:false,tab:"a_traiter",open:null,drafts:{},confirmDel:null,refusing:null,msg:null,refusFold:true};
 var db=null,downloads=null,col=null,langPending=false;
 // Direct link with engine B (PAGE-35 to PAGE-38): MCP server `moteur mcp` on the PC.
 var SRV="host:moteur";
@@ -701,6 +813,7 @@ function detail(d){
   h+='<div class="row"><button data-act="save">'+esc(t("act_save"))+'</button>';
   if(prepPossible(d)){var pk=PREP[prepKind(d)];h+='<button class="primary" data-act="preparer">'+esc(t(d[pk.sheet]?"act_prep_redo":pk.act))+'</button>';}
   if(d.statut==="acceptee")h+='<button data-act="pret">'+esc(t("act_ready"))+'</button>';
+  if(["acceptee","prete","validee","postulee"].indexOf(d.statut)>=0&&!contactsDemandes(d))h+='<button data-act="contacts-demande">'+esc(t("act_find_contacts"))+'</button>';
   if(d.statut==="prete"||d.statut==="validee")h+='<button data-act="retouche">'+esc(t("act_retouch"))+'</button>';
   if(d.lettre_ref&&(d.statut==="prete"||d.statut==="validee"))h+='<button data-act="relettre">'+esc(t("act_reletter"))+'</button>';
   if(d.statut!=="refusee"&&d.statut!=="a_traiter")h+='<button class="ghost" data-act="non">'+esc(t("act_drop"))+'</button>';
@@ -762,6 +875,10 @@ function carte(d){
     } else if(d.date_ajout)html+='<span>'+esc(t("added_on",{d:jour(d.date_ajout)}))+'</span>';
     if(d.statut==="refusee"&&d.motif_refus)html+='<span class="chip bad">'+esc(motifLabel(d.motif_refus))+(d.motif_detail?" · "+esc(d.motif_detail):"")+'</span>';
     if(String(d.texte_offre||"").trim())html+='<button class="mini" data-act="texte-offre">'+esc(t("ad_text_view"))+'</button>';
+    // PAGE-89: linked contacts, and a request for contacts still waiting.
+    var nc=contactsDe(d).length;
+    if(nc)html+='<button class="mini" data-act="contacts">'+esc(t("chip_contacts",{n:nc}))+'</button>';
+    if(contactsDemandes(d))html+='<span class="chip warn">'+esc(t("chip_contacts_requested"))+'</span>';
     html+='</div></div><div class="row">'+docLinks(d)+lettreBouton(d)+actions(d)+'</div></div>';
     if(state.refusing===d.id)html+=motifPicker(d);
     PREP_KINDS.forEach(function(k){if(state.fiche===d.id+":"+k&&d[PREP[k].sheet])html+=fiche(d,k);});
@@ -785,6 +902,10 @@ function renderStats(){
 }
 
 function render(){
+  var vc=state.view==="contacts";
+  $("v-cand").style.display=vc?"none":"contents";$("v-cont").style.display=vc?"contents":"none";
+  document.querySelectorAll("#views [data-view]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-view")===state.view));});
+  if(vc){renderContacts();return;}
   var list=filtered();
   renderPipeline(list);renderList(list);renderStats();
   if(state.loaded){
@@ -805,6 +926,10 @@ function applyStatic(){
   var v=$("f-statut").value||"postulee",h="";
   STATUTS.forEach(function(s){h+='<option value="'+s+'">'+esc(label(s))+'</option>';});
   $("f-statut").innerHTML=h;$("f-statut").value=v;
+  var opts=function(id,vals,lab,first){var el=$(id),cur=el.value;el.innerHTML=(first?'<option value="">'+esc(t(first))+'</option>':"")+vals.map(function(x){return '<option value="'+x+'">'+esc(lab(x))+'</option>';}).join("");el.value=cur||(first?"":vals[vals.length-1]);};
+  var prio=function(x){return t("prio_"+x);};
+  opts("cflt-type",CTYPES,cTypeLabel,"cflt_all_types");opts("cflt-prio",["haute","normale"],prio,"cflt_all_prio");
+  opts("cf-type",CTYPES,cTypeLabel,null);opts("cf-priorite",["haute","normale"],prio,null);
   renderLangPicker();
 }
 
@@ -821,11 +946,14 @@ function openLangMenu(open){
   $("lang-menu").hidden=!open;$("lang-btn").setAttribute("aria-expanded",String(open));
   if(open){var sel=$("lang-menu").querySelector('[aria-selected="true"]');if(sel)sel.focus();}
 }
-function saveLang(){
+// Language and view (PAGE-64, PAGE-80) are saved together: `set` replaces the document.
+function saveReglages(){
+  try{localStorage.setItem(VUE_KEY,state.view);}catch(_){}
   if(!db){langPending=true;return;}
   langPending=false;
-  db.doc("reglages/page").set({langue:lang}).catch(function(){say("lang_not_saved","bad");});
+  db.doc("reglages/page").set({langue:lang,vue:state.view}).catch(function(){say("lang_not_saved","bad");});
 }
+function saveLang(){saveReglages();}
 function setLang(c,save){
   c=knownLang(c);
   var changed=c!==lang;lang=c;
@@ -873,6 +1001,8 @@ $("list").addEventListener("click",function(e){
   if(act==="del"){state.confirmDel=id;render();return;}
   if(act==="fiche"){var fk=id+":"+(b.getAttribute("data-kind")||"rh");state.fiche=state.fiche===fk?null:fk;render();return;}
   if(act==="texte-offre"){ouvrirTexteOffre(id);return;}
+  if(act==="contacts"){voirContacts((candidatureDe(id)||{}).entreprise||"");return;}
+  if(act==="contacts-demande"){b.disabled=true;write(id,{contacts_demandes_le:new Date().toISOString()}).then(function(){say("contacts_requested","ok");}).catch(function(){b.disabled=false;});return;}
   // "No" and "Drop" first ask for the reason (PAGE-10).
   if(act==="non"){state.refusing=state.refusing===id?null:id;render();return;}
   if(act==="motif-annuler"){state.refusing=null;render();return;}
@@ -921,7 +1051,10 @@ $("pipeline").addEventListener("click",function(e){
 ["flt-type","flt-moteur"].forEach(function(id){$(id).addEventListener("change",render);});
 $("flt-q").addEventListener("input",render);
 
-$("btn-add").addEventListener("click",function(){$("add-panel").hidden=!$("add-panel").hidden;if(!$("add-panel").hidden)$("f-entreprise").focus();});
+$("btn-add").addEventListener("click",function(){
+  if(state.view==="contacts"){var cp=$("c-add-panel");cp.hidden=!cp.hidden;if(!cp.hidden){remplirCandidaturesLiees();$("cf-nom").focus();}return;}
+  $("add-panel").hidden=!$("add-panel").hidden;if(!$("add-panel").hidden)$("f-entreprise").focus();
+});
 $("add-cancel").addEventListener("click",function(){$("add-panel").hidden=true;});
 $("add-form").addEventListener("submit",function(e){
   e.preventDefault();
@@ -1290,22 +1423,347 @@ $("btn-sync").addEventListener("click",function(){synchroniser(true);});
 setInterval(function(){if(document.visibilityState==="visible")synchroniser(false);},60000);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")synchroniser(false);});
 
+// Contacts (PAGE-80 to PAGE-92, specs/networking.md): collection `contacts`, one document
+// per person (NET-01). Never sent to engine B (PAGE-92).
+var CSTATUTS=["propose","a_contacter","invite","contacte","en_discussion","clos"];
+var CTYPES=["headhunter","manager","equipe","rh","autre"];
+var ISSUES=["appel","candidature","pas_interesse","sans_reponse","ecarte"];
+var NOTE_MAX=200;
+// Volume limits of NET-31, shown by PAGE-87.
+var LIMITES={jour:15,semaine:60,messages:20};
+var cstate={docs:[],loaded:false,tab:"propose",open:null,drafts:{},confirmDel:null,closing:null,liftConfirm:false};
+var ccol=null,reglagesLinkedin={};
+function contactKey(org,nom){return (norm(org)+"--"+norm(nom)).slice(0,150);}
+function cLabel(s){return CSTATUTS.indexOf(s)>=0?t("cstatus_"+s):s;}
+function cTypeLabel(k){return t("ctype_"+(CTYPES.indexOf(k)>=0?k:"autre"));}
+function lignes(h){if(Array.isArray(h))return h.map(String);return String(h||"").split(/\r?\n/).filter(function(l){return l.trim();});}
+// History lines are data (PAGE-65): written in French, like the scheduled tasks' notes.
+function avecLigne(c,texte){return lignes(c.historique).concat([today()+" · "+texte]);}
+function joursDepuis(j){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(j||""));if(!m)return -1;return Math.floor((Date.now()-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5);}
+function ilYa(n){var d=new Date();d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);}
+// Due actions (PAGE-86): computed, never stored.
+function aFaire(c){
+  if(c.statut==="invite"&&c.date_connexion)return "due_message";
+  if(c.statut==="contacte"&&!c.date_reponse){
+    if(!c.date_relance&&joursDepuis(c.date_message)>=7)return "due_followup";
+    if(c.date_relance&&joursDepuis(c.date_relance)>=14)return "due_close";
+  }
+  return "";
+}
+function brouillonChip(c){
+  if(c.statut!=="a_contacter")return "";
+  if(!String(c.message||"").trim())return "chip_drafts_write";
+  return c.brouillon_valide_le?"chip_ready":"chip_drafts_validate";
+}
+function candidatureDe(id){return state.docs.filter(function(x){return x.id===id;})[0];}
+// Contacts of an application (PAGE-89, NET-40): listed by id, or same company.
+function contactsDe(d){
+  var e=norm(d.entreprise);
+  return cstate.docs.filter(function(c){
+    return lignes(c.candidatures).indexOf(d.id)>=0||(e&&(norm(c.organisation)===e||norm(c.entreprise_cible)===e));
+  });
+}
+function contactsDemandes(d){
+  if(!d.contacts_demandes_le)return false;
+  var jourDemande=String(d.contacts_demandes_le).slice(0,10);
+  return !contactsDe(d).some(function(c){return String(c.date_ajout||"")>=jourDemande;});
+}
+function cFiltered(){
+  var ty=$("cflt-type").value,pr=$("cflt-prio").value,due=$("cflt-due").checked,q=norm($("cflt-q").value);
+  return cstate.docs.filter(function(c){
+    if(ty&&(c.type||"autre")!==ty)return false;
+    if(pr&&(c.priorite||"normale")!==pr)return false;
+    if(due&&!aFaire(c))return false;
+    if(q&&norm((c.nom||"")+" "+(c.organisation||"")+" "+(c.entreprise_cible||"")+" "+(c.role||"")).indexOf(q)<0)return false;
+    return true;
+  });
+}
+function cWrite(id,fields){
+  if(!ccol)return Promise.reject(new Error("unavailable"));
+  fields.date_maj=today();
+  return ccol.doc(id).update(fields).catch(function(e){say("save_failed",{code:code(e)},"bad");throw e;});
+}
+function liCompte(){
+  var aujourd=today(),semaine=ilYa(6),r={jour:0,semaine:0,messages:0};
+  cstate.docs.forEach(function(c){
+    var di=String(c.date_invitation||"");
+    if(di===aujourd)r.jour++;
+    if(di&&di>=semaine&&di<=aujourd)r.semaine++;
+    if((c.canal||"linkedin")==="linkedin"){
+      if(c.date_message===aujourd)r.messages++;
+      if(c.date_relance===aujourd)r.messages++;
+    }
+  });
+  return r;
+}
+function enPause(){var p=reglagesLinkedin.pause_jusqu_au;return p&&new Date(p)>new Date()?p:"";}
+function renderLinkedin(){
+  var n=liCompte(),num=function(v,max){return '<span class="num'+(v>=max?" full":"")+'">'+v+" / "+max+'</span>';};
+  $("li-bar").innerHTML='<span>'+esc(t("li_inv_today"))+" "+num(n.jour,LIMITES.jour)+'</span><span>'+esc(t("li_inv_week"))+" "+num(n.semaine,LIMITES.semaine)+'</span><span>'+esc(t("li_msg_today"))+" "+num(n.messages,LIMITES.messages)+'</span>';
+  var p=enPause(),b=$("li-pause");
+  // Shown with style.display: the "row" class would override the hidden attribute.
+  if(!p){b.style.display="none";b.innerHTML="";return;}
+  b.style.display="";b.className="note bad row";
+  b.innerHTML='<span>'+esc(t("li_paused",{d:dateFiche(p)}))+(reglagesLinkedin.message?" — "+esc(reglagesLinkedin.message):"")+'</span>'+
+    (cstate.liftConfirm?'<button class="no" data-li="lift2">'+esc(t("li_lift_confirm"))+'</button>':'<button data-li="lift">'+esc(t("li_lift"))+'</button>');
+}
+function renderCPipeline(list){
+  $("c-pipeline").innerHTML=CSTATUTS.map(function(s){
+    var n=list.filter(function(c){return c.statut===s;}).length;
+    return '<button class="stage" data-ctab="'+s+'" aria-pressed="'+(cstate.tab===s)+'"><span class="n">'+n+'</span><span class="l">'+esc(cLabel(s))+'</span></button>';
+  }).join("");
+}
+function cActions(c){
+  var a="",B=function(act,key,cls){return '<button'+(cls?' class="'+cls+'"':"")+' data-act="'+act+'">'+esc(t(key))+'</button>';};
+  if(c.statut==="propose"){
+    a=B("c-garder","c_act_keep","yes")+B("c-ecarter","c_act_discard","no");
+    a+=(c.priorite==="haute")?B("c-prio","c_act_prio_normal","ghost"):B("c-prio","c_act_prio_high","ghost");
+  }
+  else if(c.statut==="a_contacter")a='<span class="sub" style="margin:0">'+esc(t("c_sent_self"))+'</span>'+((c.canal||"linkedin")==="linkedin"?B("c-invite","c_act_invited"):"")+B("c-contacte","c_act_messaged");
+  else if(c.statut==="invite")a=(c.date_connexion?"":B("c-accepte","c_act_accepted","yes"))+B("c-contacte","c_act_messaged");
+  else if(c.statut==="contacte")a=B("c-repondu","c_act_replied","yes")+(c.date_relance?"":B("c-relance","c_act_followed"));
+  else if(c.statut==="clos")a=B("c-rouvrir","c_act_reopen");
+  if(c.statut!=="clos"&&c.statut!=="propose")a+=B("c-clore","c_act_close","ghost");
+  return a;
+}
+function issuePicker(){
+  var h='<div class="detail motifs"><div class="sub" style="margin:0">'+esc(t("c_why_close"))+'</div><div class="row">';
+  ISSUES.forEach(function(i){h+='<button data-act="c-issue" data-issue="'+i+'">'+esc(t("issue_"+i))+'</button>';});
+  return h+'<button class="ghost" data-act="c-issue-annuler">'+esc(t("cancel"))+'</button></div></div>';
+}
+function cVal(c,k){var d=cstate.drafts[c.id];return d&&d[k]!=null?d[k]:c[k];}
+function cField(c,k,labKey,type){
+  var v=cVal(c,k),lab=esc(t(labKey));v=v==null?"":v;
+  if(type==="area")return '<label>'+lab+'<textarea data-cf="'+k+'"'+(k==="message"?' style="min-height:140px"':"")+'>'+esc(v)+'</textarea></label>';
+  return '<label>'+lab+'<input type="text" data-cf="'+k+'" value="'+esc(v)+'"></label>';
+}
+function cSelect(c,k,labKey,values,labelOf,def){
+  var v=cVal(c,k)||def;
+  return '<label>'+esc(t(labKey))+'<select data-cf="'+k+'">'+values.map(function(x){return '<option value="'+x+'"'+(x===v?" selected":"")+'>'+esc(labelOf(x))+'</option>';}).join("")+'</select></label>';
+}
+function compteur(len){return '<span class="counter'+(len>NOTE_MAX?" over":"")+'" data-counter="1">'+len+" / "+NOTE_MAX+'</span>';}
+function cDetail(c){
+  var h='<div class="detail">';
+  if(c.angle)h+='<p class="resume"><strong>'+esc(t("c_angle"))+'</strong> · '+esc(c.angle)+'</p>';
+  var liens=[],lk=safeUrl(c.linkedin),src=safeUrl(c.source);
+  if(lk)liens.push(lienExterne(lk,t("c_profile")));
+  if(src)liens.push(lienExterne(src,t("c_source")));
+  if(liens.length)h+='<div class="liens">'+liens.join(" · ")+'</div>';
+  var apps=lignes(c.candidatures).map(candidatureDe).filter(Boolean);
+  h+='<div class="liens"><span class="sub" style="margin:0">'+esc(t("c_apps"))+'</span> '+(apps.length?apps.map(function(d){return '<button class="mini" data-act="c-voir" data-cid="'+esc(d.id)+'">'+esc((d.entreprise||"")+(d.poste?" · "+d.poste:""))+'</button>';}).join(" · "):esc(t("c_no_apps")))+'</div>';
+  h+='<div class="grid2">'+cField(c,"role","c_f_role")+cField(c,"linkedin","c_f_linkedin")+cField(c,"email","c_f_email")+
+    cSelect(c,"type","c_f_type",CTYPES,cTypeLabel,"autre")+cSelect(c,"priorite","c_f_priority",["haute","normale"],function(x){return t("prio_"+x);},"normale")+
+    cSelect(c,"canal","c_fld_channel",["linkedin","email"],function(x){return t("channel_"+x);},"linkedin")+'</div>';
+  if(["a_contacter","invite","contacte","en_discussion"].indexOf(c.statut)>=0){
+    var canal=cVal(c,"canal")||"linkedin";
+    if(c.statut==="a_contacter"&&canal==="linkedin"){
+      var on=!!cVal(c,"note_demandee");
+      h+='<label class="tick-in"><input type="checkbox" data-cf="note_demandee"'+(on?" checked":"")+'> '+esc(t("c_fld_note_toggle"))+'</label>';
+      if(on){var note=String(cVal(c,"note_invitation")||"");h+='<label>'+esc(t("c_fld_note"))+'<textarea data-cf="note_invitation" style="min-height:48px">'+esc(note)+'</textarea>'+compteur(note.length)+'</label>';}
+    }
+    h+=cField(c,"message","c_fld_message","area")+cField(c,"relance","c_fld_followup","area");
+    if(c.brouillon_valide_le)h+='<div class="note ok">'+esc(t("c_validated",{d:dateFiche(c.brouillon_valide_le)}))+'</div>';
+  }
+  var hist=lignes(c.historique);
+  if(hist.length)h+='<div><div class="sub" style="margin:0">'+esc(t("c_hist"))+'</div><ul class="hist">'+hist.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul></div>';
+  h+='<label>'+esc(t("c_fld_hist_add"))+'<input type="text" data-cf="_ligne" value="'+esc(cVal(c,"_ligne")||"")+'" maxlength="500"></label>';
+  h+='<div class="row"><button data-act="c-save">'+esc(t("act_save"))+'</button>';
+  if(c.statut==="a_contacter")h+='<button class="primary" data-act="c-valider">'+esc(t("c_act_validate"))+'</button>';
+  if(String(c.message||"").trim()&&(c.canal==="email"))h+='<button data-act="c-copier">'+esc(t("c_copy_message"))+'</button>';
+  h+=cstate.confirmDel===c.id?'<button class="no" data-act="c-del2">'+esc(t("act_del_confirm"))+'</button>':'<button class="ghost" data-act="c-del">'+esc(t("act_del"))+'</button>';
+  return h+'</div></div>';
+}
+function cCarte(c){
+  var ty=CTYPES.indexOf(c.type)>=0?c.type:"autre",h='<article class="card c-'+ty+'" data-id="'+esc(c.id)+'"><div class="head"><div>';
+  h+='<button class="title" data-act="c-toggle" aria-expanded="'+(cstate.open===c.id)+'">'+esc(c.nom||t("c_unknown"))+(c.role?" · "+esc(c.role):"")+'</button>';
+  h+='<div class="meta"><span>'+esc(c.organisation||"")+(c.entreprise_cible&&norm(c.entreprise_cible)!==norm(c.organisation)?" → "+esc(c.entreprise_cible):"")+'</span>';
+  h+='<span class="chip">'+esc(cTypeLabel(c.type))+'</span>';
+  if(c.priorite==="haute")h+='<span class="chip warn">'+esc(t("prio_haute"))+'</span>';
+  if(c.entrant)h+='<span class="chip ok">'+esc(t("chip_inbound"))+'</span>';
+  var due=aFaire(c);if(due)h+='<span class="chip bad">'+esc(t(due))+'</span>';
+  var bc=brouillonChip(c);if(bc)h+='<span class="chip'+(bc==="chip_ready"?" ok":" warn")+'">'+esc(t(bc))+'</span>';
+  if(c.statut==="clos"&&c.issue)h+='<span class="chip">'+esc(t("issue_"+(ISSUES.indexOf(c.issue)>=0?c.issue:"sans_reponse")))+'</span>';
+  var quand=c.date_reponse?["c_on_reply",c.date_reponse]:c.date_relance?["c_on_followup",c.date_relance]:c.date_message?["c_on_message",c.date_message]:c.date_connexion?["c_on_connect",c.date_connexion]:c.date_invitation?["c_on_invite",c.date_invitation]:c.date_ajout?["added_on",c.date_ajout]:null;
+  if(quand)h+='<span>'+esc(t(quand[0],{d:jour(quand[1])}))+'</span>';
+  var lk=safeUrl(c.linkedin);if(lk)h+=lienExterne(lk,"LinkedIn");
+  h+='<span class="chip">'+esc(moteurLabel(c.moteur))+'</span>';
+  var hist=lignes(c.historique);if(hist.length)h+='<span>'+esc(hist[hist.length-1])+'</span>';
+  h+='</div></div><div class="row">'+cActions(c)+'</div></div>';
+  if(cstate.closing===c.id)h+=issuePicker();
+  if(cstate.open===c.id)h+=cDetail(c);
+  return h+'</article>';
+}
+function renderContacts(){
+  var list=cFiltered();
+  renderLinkedin();renderCPipeline(list);
+  var prio=function(c){return c.priorite==="haute"?0:1;};
+  var rows=list.filter(function(c){return c.statut===cstate.tab;}).sort(function(a,b){
+    if(cstate.tab==="propose")return prio(a)-prio(b)||String(b.date_ajout||"").localeCompare(String(a.date_ajout||""));
+    return (aFaire(a)?0:1)-(aFaire(b)?0:1)||String(b.date_maj||"").localeCompare(String(a.date_maj||""));
+  });
+  if(!cstate.loaded){$("c-list").innerHTML='<div class="empty">'+esc(t("c_list_loading"))+'</div>';}
+  else if(!rows.length)$("c-list").innerHTML='<div class="empty">'+esc(t(cstate.docs.length?"list_empty_filter":"c_list_empty"))+'</div>';
+  else $("c-list").innerHTML=rows.map(cCarte).join("");
+  if(cstate.loaded){var d=cstate.docs.filter(aFaire).length;$("sub").textContent=tp("c_sub",cstate.docs.length,{n:cstate.docs.length,d:d});}
+}
+function cDoc(id){return cstate.docs.filter(function(x){return x.id===id;})[0]||{};}
+function cCollect(card,c){
+  var o={};
+  card.querySelectorAll("[data-cf]").forEach(function(el){var k=el.getAttribute("data-cf");o[k]=el.type==="checkbox"?el.checked:el.value;});
+  return o;
+}
+var BROUILLONS=["note_demandee","note_invitation","message","relance"];
+// Fields to save from the detail; a changed draft needs a new validation (NET-22).
+function cChamps(c,o){
+  var f={};
+  ["role","email","type","priorite","canal"].forEach(function(k){if(k in o&&String(o[k]).trim()!==String(c[k]||""))f[k]=String(o[k]).trim();});
+  if("linkedin" in o){var v=String(o.linkedin||"").trim();if(v&&!safeUrl(v)){say("c_err_linkedin","bad");return null;}if(v!==(c.linkedin||""))f.linkedin=v;}
+  var change=false;
+  BROUILLONS.forEach(function(k){
+    if(!(k in o))return;
+    var v=k==="note_demandee"?!!o[k]:String(o[k]);
+    if(k==="note_demandee"?v!==!!c[k]:v!==String(c[k]||"")){f[k]=v;change=true;}
+  });
+  if(change&&c.brouillon_valide_le)f.brouillon_valide_le="";
+  var ligne=String(o._ligne||"").trim();
+  if(ligne)f.historique=avecLigne(c,ligne);
+  return f;
+}
+function voirContacts(q){
+  state.view="contacts";cstate.tab="propose";
+  $("cflt-q").value=q||"";$("cflt-type").value="";$("cflt-prio").value="";$("cflt-due").checked=false;
+  // Open the step holding the most of that company's contacts.
+  var l=cFiltered(),best=null;
+  CSTATUTS.forEach(function(s){var n=l.filter(function(c){return c.statut===s;}).length;if(n&&(!best||n>best.n))best={s:s,n:n};});
+  if(best)cstate.tab=best.s;
+  saveReglages();render();
+}
+$("c-list").addEventListener("input",function(e){
+  var card=e.target.closest(".card");if(!card||!e.target.hasAttribute("data-cf"))return;
+  var id=card.getAttribute("data-id"),k=e.target.getAttribute("data-cf");
+  cstate.drafts[id]=cstate.drafts[id]||{};cstate.drafts[id][k]=e.target.type==="checkbox"?e.target.checked:e.target.value;
+  if(k==="note_invitation"){var cnt=e.target.parentNode.querySelector("[data-counter]");if(cnt){cnt.textContent=e.target.value.length+" / "+NOTE_MAX;cnt.className="counter"+(e.target.value.length>NOTE_MAX?" over":"");}}
+});
+$("c-list").addEventListener("change",function(e){
+  var card=e.target.closest(".card");if(!card||!e.target.hasAttribute("data-cf"))return;
+  var k=e.target.getAttribute("data-cf");
+  // The note field and the e-mail button follow the toggle and the channel at once.
+  if(k==="note_demandee"||k==="canal"){var id=card.getAttribute("data-id");cstate.drafts[id]=cstate.drafts[id]||{};cstate.drafts[id][k]=e.target.type==="checkbox"?e.target.checked:e.target.value;render();}
+});
+$("c-list").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var card=b.closest(".card"),id=card.getAttribute("data-id"),act=b.getAttribute("data-act"),c=cDoc(id);
+  if(act==="c-toggle"){cstate.open=cstate.open===id?null:id;cstate.confirmDel=null;render();return;}
+  if(act==="c-voir"){var cid=b.getAttribute("data-cid"),d=candidatureDe(cid);if(!d)return;state.view="candidatures";state.tab=d.statut;state.open=cid;$("flt-q").value="";$("flt-type").value="";$("flt-moteur").value="";saveReglages();render();return;}
+  if(act==="c-del"){cstate.confirmDel=id;render();return;}
+  if(act==="c-del2"){ccol.doc(id).delete().then(function(){cstate.open=null;cstate.confirmDel=null;delete cstate.drafts[id];}).catch(function(){say("delete_failed","bad");});return;}
+  if(act==="c-clore"){cstate.closing=cstate.closing===id?null:id;render();return;}
+  if(act==="c-issue-annuler"){cstate.closing=null;render();return;}
+  if(act==="c-copier"){navigator.clipboard.writeText(String(c.message||"")).then(function(){say("c_copied","ok");}).catch(function(){say("copy_failed","bad");});return;}
+  var o=cstate.open===id?cCollect(card,c):{};
+  var f=cChamps(c,o);if(!f)return;
+  var base=f.historique?{historique:f.historique}:c,ligne=function(txt){f.historique=avecLigne(base,txt);};
+  if(act==="c-garder"){f.statut="a_contacter";ligne("gardé");}
+  else if(act==="c-ecarter"){f.statut="clos";f.issue="ecarte";ligne("écarté");}
+  else if(act==="c-prio"){f.priorite=c.priorite==="haute"?"normale":"haute";}
+  else if(act==="c-invite"){
+    var avecNote=!!(("note_demandee" in f)?f.note_demandee:c.note_demandee)&&!!String(("note_invitation" in f)?f.note_invitation:c.note_invitation||"").trim();
+    f.statut="invite";f.date_invitation=today();f.avec_note=avecNote;ligne(avecNote?"invitation avec note":"invitation sans note");
+  }
+  else if(act==="c-accepte"){f.date_connexion=today();ligne("invitation acceptée");}
+  else if(act==="c-contacte"){f.statut="contacte";f.date_message=today();ligne((c.canal==="email"?"e-mail":"message")+" envoyé");}
+  else if(act==="c-repondu"){f.statut="en_discussion";f.date_reponse=today();ligne("a répondu");}
+  else if(act==="c-relance"){f.date_relance=today();ligne("relancé");}
+  else if(act==="c-rouvrir"){f.statut="a_contacter";f.issue="";ligne("rouvert");}
+  else if(act==="c-issue"){f.statut="clos";f.issue=b.getAttribute("data-issue");cstate.closing=null;ligne("clos : "+t("issue_"+f.issue));}
+  else if(act==="c-valider"){
+    var note=String(("note_invitation" in f)?f.note_invitation:c.note_invitation||""),msg=String(("message" in f)?f.message:c.message||"");
+    var veutNote=!!(("note_demandee" in f)?f.note_demandee:c.note_demandee)&&(f.canal||c.canal||"linkedin")==="linkedin";
+    if(note.length>NOTE_MAX&&veutNote){say("c_note_too_long","bad");return;}
+    if(!msg.trim()||(veutNote&&!note.trim())){say("c_need_message","bad");return;}
+    f.brouillon_valide_le=new Date().toISOString();
+  }
+  else if(act!=="c-save")return;
+  if(act==="c-save"&&!Object.keys(f).length){delete cstate.drafts[id];render();return;}
+  b.disabled=true;
+  cWrite(id,f).then(function(){delete cstate.drafts[id];say(null);}).catch(function(){b.disabled=false;});
+});
+$("c-pipeline").addEventListener("click",function(e){
+  var b=e.target.closest("[data-ctab]");if(!b)return;
+  cstate.tab=b.getAttribute("data-ctab");cstate.open=null;cstate.closing=null;render();
+});
+["cflt-type","cflt-prio","cflt-due"].forEach(function(id){$(id).addEventListener("change",render);});
+$("cflt-q").addEventListener("input",render);
+$("li-pause").addEventListener("click",function(e){
+  var b=e.target.closest("[data-li]");if(!b)return;
+  if(b.getAttribute("data-li")==="lift"){cstate.liftConfirm=true;renderLinkedin();return;}
+  cstate.liftConfirm=false;
+  if(!db)return;
+  db.doc("reglages/linkedin").set({pause_jusqu_au:"",message:"",levee_le:new Date().toISOString()}).catch(function(e){say("save_failed",{code:code(e)},"bad");});
+});
+$("views").addEventListener("click",function(e){
+  var b=e.target.closest("[data-view]");if(!b)return;
+  var v=b.getAttribute("data-view");if(v===state.view)return;
+  state.view=v;$("add-panel").hidden=true;$("c-add-panel").hidden=true;say(null);saveReglages();render();
+});
+$("c-add-cancel").addEventListener("click",function(){$("c-add-panel").hidden=true;});
+function remplirCandidaturesLiees(){
+  var sel=$("cf-candidatures"),pris={};Array.prototype.forEach.call(sel.selectedOptions||[],function(o){pris[o.value]=true;});
+  sel.innerHTML=state.docs.slice().sort(function(a,b){return String(a.entreprise||"").localeCompare(String(b.entreprise||""),locale());})
+    .map(function(d){return '<option value="'+esc(d.id)+'"'+(pris[d.id]?" selected":"")+'>'+esc((d.entreprise||"")+(d.poste?" · "+d.poste:"")+" ("+label(d.statut)+")")+'</option>';}).join("");
+}
+$("c-add-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!ccol){say("db_unavailable","bad");return;}
+  var lk=$("cf-linkedin").value.trim();if(lk&&!safeUrl(lk)){say("c_err_linkedin","bad");return;}
+  var entrant=$("cf-entrant").checked,email=$("cf-email").value.trim();
+  var c={nom:$("cf-nom").value.trim(),organisation:$("cf-organisation").value.trim(),role:$("cf-role").value.trim(),type:$("cf-type").value,
+    linkedin:lk,email:email,canal:!lk&&email?"email":"linkedin",priorite:$("cf-priorite").value,entrant:entrant,moteur:"manuel",
+    candidatures:Array.prototype.map.call($("cf-candidatures").selectedOptions||[],function(o){return o.value;}),
+    statut:entrant?"en_discussion":"a_contacter",date_ajout:today(),date_maj:today()};
+  if(entrant)c.date_reponse=today();
+  var notes=$("cf-notes").value.trim();
+  c.historique=[today()+" · "+(entrant?"m'a contacté":"ajouté à la main")].concat(notes?[today()+" · "+notes]:[]);
+  var id=contactKey(c.organisation,c.nom);
+  if(cstate.docs.some(function(x){return x.id===id||(lk&&safeUrl(x.linkedin)===lk);})){say("c_dup","bad");return;}
+  ccol.doc(id).set(c).then(function(){
+    $("c-add-form").reset();$("c-add-panel").hidden=true;cstate.tab=c.statut;say("c_added","ok");render();
+  }).catch(function(e){say("add_failed",{code:code(e)},"bad");});
+});
+
 applyStatic();
 afficherMoteur();
 render();
 
 var timer=setTimeout(function(){if(!state.loaded)say("db_slow");},10000);
 function start(){
-  if(!window.claude||!window.claude.use){clearTimeout(timer);state.loaded=true;afficherMoteur();say("db_open_claude","bad");render();return;}
+  if(!window.claude||!window.claude.use){clearTimeout(timer);state.loaded=true;cstate.loaded=true;afficherMoteur();say("db_open_claude","bad");render();return;}
   window.claude.use("downloads").then(function(d){downloads=d;}).catch(function(){});
   window.claude.use("mcp").then(function(m){moteur.vu=true;moteur.mcp=m;afficherMoteur();if(state.loaded&&col)synchroniser(false);}).catch(function(){moteur.vu=true;afficherMoteur();});
   window.claude.use("db").then(function(d){
-    if(!d){clearTimeout(timer);state.loaded=true;say("db_open_signed","bad");render();afficherMoteur();return;}
+    if(!d){clearTimeout(timer);state.loaded=true;cstate.loaded=true;say("db_open_signed","bad");render();afficherMoteur();return;}
     db=d;col=db.collection("candidatures");
     // The saved language (PAGE-64) wins over the browser's copy; a choice made before the
     // database answered is saved now.
     if(langPending)saveLang();
-    else db.doc("reglages/page").get().then(function(s){var v=s&&s.exists&&s.data()?s.data().langue:null;if(v&&langInfo(v))setLang(v,false);}).catch(function(){});
+    else db.doc("reglages/page").get().then(function(s){
+      var o=s&&s.exists&&s.data()?s.data():{};
+      if(o.vue==="contacts"||o.vue==="candidatures"){if(o.vue!==state.view){state.view=o.vue;try{localStorage.setItem(VUE_KEY,o.vue);}catch(_){}render();}}
+      if(o.langue&&langInfo(o.langue))setLang(o.langue,false);
+    }).catch(function(){});
+    ccol=db.collection("contacts");
+    ccol.onSnapshot(function(snap){
+      cstate.docs=snap.docs.map(function(s){var o=Object.assign({},s.data());o.id=s.id;return o;});
+      if(!snap.metadata.fromCache||snap.docs.length)cstate.loaded=true;
+      render();
+    },function(e){cstate.loaded=true;say("db_stopped",{code:code(e)},"bad");render();});
+    // LinkedIn pause (NET-33, PAGE-87): document reglages/linkedin.
+    db.collection("reglages").onSnapshot(function(snap){
+      var l=snap.docs.filter(function(s){return s.id==="linkedin";})[0];
+      reglagesLinkedin=l?Object.assign({},l.data()):{};
+      if(!enPause())cstate.liftConfirm=false;
+      if(state.view==="contacts")render();
+    },function(){});
     col.onSnapshot(function(snap){
       state.docs=snap.docs.map(function(s){var o=Object.assign({},s.data());o.id=s.id;return o;});
       if(!snap.metadata.fromCache||snap.docs.length){state.loaded=true;}

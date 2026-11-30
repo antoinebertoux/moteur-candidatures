@@ -238,6 +238,22 @@ then marks the application *Postulée*, writes `reponses-formulaire.md` in its f
 folder to `Candidatures/sent/` ([`specs/applying.md`](specs/applying.md)). Install it
 like the other skill.
 
+### Contacting people
+
+The page's **Contacts** view (switch in the header) follows the people you contact:
+headhunters, future managers, team members. The scheduled task *Emploi 6 – Contacts*
+([`taches/emploi-6-contacts.md`](taches/emploi-6-contacts.md)) proposes a few people a
+week, found with web search only, never on LinkedIn itself; the "Find contacts" button
+of an application asks it for that company. You keep or drop each proposal, tick
+"Invitation with a note" for the few that deserve one, then ask Claude "rédige les
+messages pour mes contacts": the skill [`skills/contacter`](skills/contacter/SKILL.md)
+writes the note, the message and the follow-up; you edit and validate them in the page;
+"envoie les invitations validées" sends them on LinkedIn after a recap, within daily
+limits, and stops for a week at LinkedIn's first warning. E-mails are only prepared as
+Gmail drafts. *Emploi 5* reads LinkedIn's notification e-mails to mark accepted
+invitations and replies ([`specs/networking.md`](specs/networking.md)). Install the
+skill like the others.
+
 ### Interview preparation
 
 On an application marked *Postulée* whose follow-up is *Entretien RH*, the page's

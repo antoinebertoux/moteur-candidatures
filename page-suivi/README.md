@@ -13,7 +13,7 @@ provided by `window.claude.use(...)`:
 
 | Capability | Use |
 | --- | --- |
-| `db` | database hosted by Claude: collection `candidatures` (one document per application) and document `reglages/page` (interface language) |
+| `db` | database hosted by Claude: collections `candidatures` (one document per application) and `contacts` (one per person), documents `reglages/page` (language and view) and `reglages/linkedin` (LinkedIn pause) |
 | `downloads` | "Export" button (`candidatures-export.json`) |
 | `user` | declared on the published page |
 | `mcp` | local server `host:moteur` (tools `propositions`, `decisions`, `entreprises`, `selection`): direct link with engine B, only in the PC's Claude desktop app |
@@ -74,9 +74,22 @@ rules (only the owner writes).
 | `preparation_demandee_le`, `preparation_technique_demandee_le`, `pretentions`, `entretien_infos`, `preparation_consigne`, `retour_entretien_rh` | text | interview preparation requests, HR and technical / manager (PAGE-11) |
 | `preparation`, `preparation_le`, `preparation_technique`, `preparation_technique_le` | text | preparation sheets (Markdown) and their dates, written by engine B |
 | `site_entreprise`, `linkedin_entreprise`, `liens_manuels` | text, boolean | company links (PAGE-41, PAGE-42) |
+| `contacts_demandes_le` | text | "Find contacts" request, read by Emploi 6 (PAGE-89) |
 | `date_ajout`, `date_maj`, `date_postulee` | text | `YYYY-MM-DD` |
 
-Document `reglages/page`: field `langue` (`en` or `fr`), the interface language (PAGE-64).
+Collection `contacts`, one document per person to contact (Contacts view, PAGE-80 to
+PAGE-92). Identifier `<organisation>--<name>` normalised (NET-01), fields in NET-02 of
+[`specs/networking.md`](../specs/networking.md). `historique` is a list of dated lines
+(`YYYY-MM-DD · text`). Contacts are third parties' data: never put a real export in the
+repository.
+
+Document `reglages/page`: fields `langue` (`en` or `fr`), the interface language
+(PAGE-64), and `vue` (`candidatures` or `contacts`), the view shown (PAGE-80). Both are
+written together.
+
+Document `reglages/linkedin`: `pause_jusqu_au` (ISO time) and `message`, written by the
+skill `contacter` when LinkedIn shows a warning (NET-33); the page shows the pause and can
+lift it (PAGE-87).
 
 ## Backup and restore
 
