@@ -13,6 +13,7 @@ Checked by hand.
 | Emploi 4 – Start-ups offres publiées | Monday 19:53 | start-ups and scale-ups |
 | Emploi 3 – Relances candidatures | Friday 19:38 | replies received and follow-ups |
 | Emploi 5 – Boîte mail | Wednesday and Sunday 19:44 | sorts the emails received |
+| Emploi 6 – Contacts | Thursday 19:41 | finds people to contact ([networking.md](networking.md)) |
 
 ## Job search (Emploi 2 and 4)
 
@@ -79,6 +80,37 @@ Checked by hand.
 - **TACHE-17** · The task never sends, answers, drafts, deletes or archives an email,
   never accepts an interview slot and never creates a calendar event. It does not prepare
   follow-ups (Emploi 3) nor read job alerts (Emploi 2 and 4).
+
+## Contacts (Emploi 6)
+
+- **TACHE-30** · Once a week the task reads `candidatures` and `contacts`, and looks for
+  people (NET-10 to NET-13) for, in this order: applications with a
+  `contacts_demandes_le` more recent than their last linked contact (PAGE-89); then
+  start-ups and scale-ups in To prepare, To validate, To send, or Applied less than 30
+  days ago, that have no contact yet; then headhunters (NET-12). At most 15 new contacts
+  per run.
+- **TACHE-31** · Each person is written as a new document `contacts/<identifier
+  NET-01>` with `moteur` = `A`, `statut` = `propose`, `priorite` = `normale` (`haute`
+  for the likely manager of a role in To send or Applied), `type`, `role`,
+  `organisation`, `source`, `angle`, `linkedin` and `email` only when read on a source,
+  `candidatures` (NET-40), and a first `historique` line. **An existing contact is never
+  changed nor deleted**, and the task never writes to `candidatures`.
+- **TACHE-32** · The task never opens LinkedIn, never drafts nor sends a message, and
+  never reads Gmail.
+
+## Mailbox and contacts (Emploi 5)
+
+- **TACHE-40** · Emploi 5 also matches LinkedIn notification e-mails and e-mails
+  exchanged with a contact's address against `contacts` (same name and organisation, or
+  same profile or address): invitation accepted → `date_connexion` (status unchanged,
+  PAGE-86 then says "Message to send"); a LinkedIn message or e-mail from the person →
+  `en_discussion` with `date_reponse`; an e-mail User sent to the person → `contacte`
+  with `date_message`, if the contact was To contact. Each case appends one dated line
+  to `historique`, never twice.
+- **TACHE-41** · A headhunter or employee who contacts User first about a role, and is
+  not in `contacts`, is added in In discussion with `entrant` = true and `moteur` = `A`;
+  when it is about a fitting role, TACHE-16 also adds the role as an ad. Emploi 5 never
+  answers, never changes a draft and never closes a contact.
 
 ## Common
 

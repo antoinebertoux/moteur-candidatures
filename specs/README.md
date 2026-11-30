@@ -68,6 +68,7 @@ code, at 0 tokens.
 | [interview-prep.md](interview-prep.md) | `PREP` | interview preparation sheet |
 | [company-links.md](company-links.md) | `LNK` | company website and LinkedIn links |
 | [cli.md](cli.md) | `CLI`, `SRV` | commands and local PDF server |
+| [networking.md](networking.md) | `NET` | contacting headhunters and employees (skill `contacter`) |
 | [applying.md](applying.md) | `APPLY` | sending approved applications with Claude (skill `postuler`) |
 | [tracking-page.md](tracking-page.md) | `PAGE` | tracking page (claude.ai artifact) |
 | [scheduled-tasks.md](scheduled-tasks.md) | `TACHE` | engine A: scheduled tasks |
@@ -75,8 +76,9 @@ code, at 0 tokens.
 
 ## Invariants
 
-- **INV-01** · Nothing is ever sent to an employer without User's approval: neither
-  engine B nor engine A applies or sends a message. *(untested)*
+- **INV-01** · Nothing is ever sent to an employer or a contact without User's
+  approval: neither engine B nor engine A applies or sends a message; the skills
+  `postuler` and `contacter` send only what User approved (APPLY-10, NET-30). *(untested)*
 - **INV-02** · The repository contains no personal data: `config.toml`, `.env`,
   `moteur.sqlite3` and `echange/` are ignored by Git; CVs, letters and applications stay
   outside the repository. *(untested)*

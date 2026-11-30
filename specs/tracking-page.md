@@ -15,7 +15,9 @@ missing = `manuel`), `statut`, `score`, `resume`, `lettre_demandee`, `lettre`
 `pretentions`, `entretien_infos`, `preparation_consigne`, `preparation`,
 `preparation_le`, `preparation_technique_demandee_le`, `retour_entretien_rh`,
 `preparation_technique`, `preparation_technique_le`, `site_entreprise`,
-`linkedin_entreprise`, `liens_manuels`.
+`linkedin_entreprise`, `liens_manuels`, `contacts_demandes_le` (PAGE-89).
+
+Contact documents (collection `contacts`): see NET-02.
 
 ## Workflow
 
@@ -246,3 +248,65 @@ missing = `manuel`), `statut`, `score`, `resume`, `lettre_demandee`, `lettre`
 - **PAGE-66** · Every text of the interface comes from one dictionary per language, with
   the same keys. Adding a language means adding its dictionary and its flag; a key missing
   from a language falls back to English.
+
+## Contacts
+
+People to contact and their follow-up ([networking.md](networking.md)). Collection
+`contacts`, one document per person (NET-01, NET-02).
+
+- **PAGE-80** · A switch in the header shows either "Applications" or "Contacts"; the
+  choice is kept like the language (PAGE-64, field `vue`). The Contacts view has six
+  steps with their counters: Proposed, To contact, Invited, Messaged, In discussion,
+  Closed (NET-05).
+- **PAGE-81** · A contact card shows the name, role, organisation, a type chip
+  (Headhunter, Manager, Team, HR, Other), a "High priority" chip, the angle, the source
+  link and the LinkedIn profile link (http(s) only, new tab), the linked applications
+  (company and title, clicking one opens it in the Applications view), and the last line
+  of `historique`.
+- **PAGE-82** · Actions per step:
+
+  | Step | Actions |
+  | --- | --- |
+  | Proposed | **Keep** → To contact · **Not this one** → Closed (`ecarte`) · priority high / normal |
+  | To contact | edit and **Validate the drafts** (PAGE-84) · "I sent it myself": **Invited** / **Messaged** |
+  | Invited | **Accepted** (sets `date_connexion`) · **Messaged** |
+  | Messaged | **Replied** → In discussion · **Followed up** (sets `date_relance`) |
+  | In discussion | **Close** with an outcome |
+  | Closed | **Reopen** → To contact, outcome cleared |
+
+  Everywhere: **Close** with an outcome (NET-05) and **Delete**, with confirmation.
+  Each manual change appends a dated line to `historique` and sets `date_maj`.
+- **PAGE-83** · Sorting: Proposed by priority then date added; the other steps by the
+  next action due (PAGE-86) then last change.
+- **PAGE-84** · Drafts: LinkedIn contacts have an "Invitation with a note" toggle
+  (`note_demandee`, off by default); the page does not count notes, User chooses. The
+  card shows `note_invitation` when the toggle is on (with a live counter, refused above
+  200 characters), `message` and `relance` as editable fields. **Validate the
+  drafts** records `brouillon_valide_le`; editing a field after that clears it (NET-22).
+  Chips: "Drafts to write", "Drafts to validate", "Ready to send".
+- **PAGE-85** · E-mail contacts (`canal` = `email`) show the address and a "Copy"
+  button for the message; **Messaged** is set by User or by Emploi 5 (NET-35).
+- **PAGE-86** · Due actions, computed by the page (nothing stored): "Message to send"
+  for Invited and connected; "Follow-up due" for Messaged without reply 7 days after
+  `date_message` and not followed up yet; "To close?" when already followed up and no
+  reply 14 days after `date_relance`. An "Action due" filter shows only those.
+- **PAGE-87** · A LinkedIn counter in the Contacts view: invitations today (of 15) and
+  over 7 days (of 60), messages today (of 20), computed from the dates (NET-31). When `reglages/linkedin.pause_jusqu_au` is in the future, a
+  banner says "LinkedIn paused until <date>" with the message recorded (NET-33) and a
+  "Lift the pause" button, with confirmation.
+- **PAGE-88** · Manual entry: name and organisation (required), role, type, LinkedIn
+  profile, professional e-mail, linked applications (chosen from the list), "they
+  contacted me" (`entrant`), priority, notes as a first `historique` line. Starting step
+  To contact, or In discussion when `entrant` is true. Engine = `manuel`. An existing
+  identifier is refused, as PAGE-21.
+- **PAGE-89** · In the Applications view, an application with linked contacts shows a
+  "Contacts (n)" chip; clicking it opens the Contacts view filtered on that company. An
+  application from To prepare onwards also has a "Find contacts" button that records
+  `contacts_demandes_le` on the application (read by TACHE-30), and shows "Contacts
+  requested" until a contact linked to it is added.
+- **PAGE-90** · Filters of the Contacts view: type, priority, "action due", and free
+  search on name, organisation and role (accents ignored, as PAGE-04).
+- **PAGE-91** · The live update, robustness and theme rules (PAGE-09, PAGE-60 to
+  PAGE-62) and the translation rules (PAGE-63 to PAGE-66) apply to the Contacts view.
+- **PAGE-92** · Contacts are never sent to engine B: `decisions` and the export
+  (PAGE-34) only carry `candidatures` (NET-04).
