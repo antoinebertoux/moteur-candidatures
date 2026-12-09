@@ -96,6 +96,19 @@ pages_max = 3
 # Ads published in the last N days.
 publiee_depuis = 21
 
+[welcome_to_the_jungle]
+# Welcome to the Jungle job board, searched through the site's public search. No
+# credentials. Internships and apprenticeships are left out.
+actif = false
+# Pages read per search (50 ads per page).
+pages_max = 4
+# Ads published in the last N days.
+publiee_depuis = 21
+# Company sectors left out (parent sector of the site): consulting and IT services.
+secteurs_exclus = ["consulting-audit"]
+# Largest company kept, in employees; 0 = no limit.
+effectif_max = 0
+
 # No company here (CONF-12). Large groups and public bodies come with the tool
 # (catalogue/entreprises.toml): tick or untick them in the page's Options panel. Your own
 # companies (start-ups, small companies, anything else) are added by Claude through

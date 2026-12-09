@@ -42,6 +42,7 @@ from moteur.sources.france_travail import SourceFranceTravail
 from moteur.sources.getro import SourceGetro
 from moteur.sources.service_public import SourceServicePublic
 from moteur.sources.station_f import SourceStationF
+from moteur.sources.wttj import SourceWttj
 
 log = logging.getLogger("moteur")
 
@@ -96,6 +97,19 @@ def build_sources(config: Config, client: HttpClient, choices: Choices = NO_CHOI
                 config.criteria.countries,
                 getro.pages_max,
                 getro.published_since,
+            )
+        )
+    wttj = config.wttj
+    if source_searched(config, choices, "welcome_to_the_jungle"):
+        sources.append(
+            SourceWttj(
+                client,
+                wttj.searches,
+                config.criteria.countries,
+                wttj.pages_max,
+                wttj.published_since,
+                wttj.excluded_sectors,
+                wttj.employees_max,
             )
         )
     for target in searched_companies(config, choices):

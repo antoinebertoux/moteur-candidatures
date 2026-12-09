@@ -31,6 +31,7 @@ SOURCES: dict[str, tuple[str, str]] = {
     "service_public": ("Choisir le service public", "public"),
     "station_f": ("Station F", "startup"),
     "getro": ("Job boards VC (Getro)", "startup"),
+    "welcome_to_the_jungle": ("Welcome to the Jungle", "startup"),
 }
 
 
@@ -141,6 +142,7 @@ def configured(config: Config, source: str) -> bool:
         "service_public": config.service_public.enabled,
         "station_f": config.station_f.enabled,
         "getro": config.getro.enabled,
+        "welcome_to_the_jungle": config.wttj.enabled,
     }[source]
 
 
@@ -170,6 +172,7 @@ def own_searches(config: Config, source: str) -> bool:
         "service_public": config.service_public.own_searches,
         "station_f": config.station_f.own_searches,
         "getro": config.getro.own_searches,
+        "welcome_to_the_jungle": config.wttj.own_searches,
     }[source]
 
 

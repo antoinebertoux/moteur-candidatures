@@ -571,3 +571,42 @@ a crawl delay of one second. One source reads every board listed in `config.toml
 Consider boards (for instance `careers.serena.vc`, XAnge) are not read: their search
 address requires an anti-forgery token, so their portfolio companies are followed one
 by one instead (CAT-20).
+
+## Welcome to the Jungle
+
+The Welcome to the Jungle job board (`www.welcometothejungle.com`) carries the ads of
+many French start-ups and scale-ups that have no other career page. Its pages query
+Algolia with a public search key that the site publishes in every page (`window.env`),
+on the same application as Station F (SRC-70). `robots.txt` forbids crawling the site's
+search result pages (addresses with `?`), not its company and job pages: the source never
+reads those search pages, only the page `/fr/jobs` (for the key) and the public data of
+each retained ad.
+
+- **SRC-133** · Active only if turned on (CAT-15: User's choice, otherwise
+  `[welcome_to_the_jungle] actif = true`). No credentials: at each run the source reads
+  `https://www.welcometothejungle.com/fr/jobs` and takes the search key
+  (`ALGOLIA_API_KEY_CLIENT`) and the index prefix (`ALGOLIA_JOBS_INDEX_PREFIX`) from the
+  page's `window.env`. A page without the key: source error.
+- **SRC-134** · One search per keyword (CONF-11) on the index `<prefix>_fr`, 50 ads per
+  page, at most `pages_max` pages, stopping after the last page announced by the site.
+  Searches run as in SRC-05. The search is filtered on the site's side: offices in one of
+  the countries of `[criteres] pays` (`offices.country_code`, upper case; no country: no
+  filter); contract neither `internship` nor `apprenticeship`; published in the last
+  `publiee_depuis` days (`published_at_timestamp`); company sector not under one of
+  `secteurs_exclus` (`sectors.parent_reference`, default `consulting-audit`: consulting
+  firms and IT service companies); and, when `effectif_max` is above 0, a company of at
+  most that many employees (`organization.nb_employees`). An ad found by several keywords
+  (same `objectID`) is kept once.
+- **SRC-135** · From each result: company = the organisation's name; title = the ad's
+  name; location = the cities of its offices joined with « , », followed by « télétravail
+  total », « télétravail partiel » or « télétravail ponctuel » (`remote` = `fulltime`,
+  `partial`, `punctual`); link =
+  `https://www.welcometothejungle.com/fr/companies/<organisation slug>/jobs/<ad slug>`;
+  date = the day of `published_at`; salary as in SRC-73; no text (see SRC-136); source =
+  `welcome_to_the_jungle`. A result without a name, an ad slug or an organisation slug is
+  skipped (SRC-01).
+- **SRC-136** · The text of each **retained** ad is read from
+  `https://api.welcometothejungle.com/api/v1/organizations/<organisation slug>/jobs/<ad slug>`
+  (the data the job page itself loads, no account): its `description` followed by its
+  `profile` (plain, SRC-02), preceded by « Expérience demandée : N ans. » when the search
+  gave a minimum. Unreadable data leaves the ad without text.
