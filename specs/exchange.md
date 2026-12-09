@@ -88,7 +88,7 @@ capability). Engine B therefore offers two channels carrying the same content:
     `spontanee` and `spontanee_par_defaut` (CAT-14);
   - `secteurs` and `tailles`: for each value of CAT-04 and CAT-03, `cle`, `actif` and the
     number of companies;
-  - `sources`: France Travail, Choisir le service public and Station F, with `cle`,
+  - `sources`: France Travail, Choisir le service public, Station F and Getro, with `cle`,
     `nom`, `configuree` (`actif = true` in `config.toml`, the default), `actif` (User's
     choice, `null` without one), `identifiants` (false only for France Travail without its
     credentials, SRC-10), `recherches_propres` (the source has its own `recherches`,

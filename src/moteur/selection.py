@@ -30,6 +30,7 @@ SOURCES: dict[str, tuple[str, str]] = {
     "france_travail": ("France Travail", ""),
     "service_public": ("Choisir le service public", "public"),
     "station_f": ("Station F", "startup"),
+    "getro": ("Job boards VC (Getro)", "startup"),
 }
 
 
@@ -139,6 +140,7 @@ def configured(config: Config, source: str) -> bool:
         "france_travail": config.france_travail.enabled,
         "service_public": config.service_public.enabled,
         "station_f": config.station_f.enabled,
+        "getro": config.getro.enabled,
     }[source]
 
 
@@ -167,6 +169,7 @@ def own_searches(config: Config, source: str) -> bool:
         "france_travail": config.france_travail.own_searches,
         "service_public": config.service_public.own_searches,
         "station_f": config.station_f.own_searches,
+        "getro": config.getro.own_searches,
     }[source]
 
 

@@ -39,6 +39,7 @@ from moteur.selection import (
 )
 from moteur.sources.base import HttpClient, HttpxClient, Source
 from moteur.sources.france_travail import SourceFranceTravail
+from moteur.sources.getro import SourceGetro
 from moteur.sources.service_public import SourceServicePublic
 from moteur.sources.station_f import SourceStationF
 
@@ -83,6 +84,18 @@ def build_sources(config: Config, client: HttpClient, choices: Choices = NO_CHOI
         sources.append(
             SourceStationF(
                 client, station_f.searches, station_f.pages_max, station_f.published_since
+            )
+        )
+    getro = config.getro
+    if source_searched(config, choices, "getro"):
+        sources.append(
+            SourceGetro(
+                client,
+                getro.boards,
+                getro.searches,
+                config.criteria.countries,
+                getro.pages_max,
+                getro.published_since,
             )
         )
     for target in searched_companies(config, choices):

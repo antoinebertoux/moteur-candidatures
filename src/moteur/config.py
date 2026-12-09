@@ -145,6 +145,19 @@ class StationF:
 
 
 @dataclass(frozen=True, slots=True)
+class Getro:
+    """Search on the Getro boards of venture capital portfolios (SRC-128 to SRC-132)."""
+
+    enabled: bool = False
+    boards: tuple[str, ...] = ()
+    searches: tuple[str, ...] = ()
+    pages_max: int = 3
+    published_since: int = 21
+    own_searches: bool = False
+    """`[getro] recherches` is given (CONF-15)."""
+
+
+@dataclass(frozen=True, slots=True)
 class TargetCompany:
     name: str
     ats: AtsType = ""
@@ -199,6 +212,7 @@ class Config:
     technical_preparation_model: str = "opus"
     """Model of the technical / manager interview sheet (PREP-52)."""
     station_f: StationF = StationF()
+    getro: Getro = Getro()
     catalogue: tuple[TargetCompany, ...] = ()
     """Companies of `catalogue/entreprises.toml` (CAT-01)."""
     companies: tuple[TargetCompany, ...] = ()
@@ -320,6 +334,27 @@ def _station_f(table: Mapping[str, Any], searches: tuple[str, ...]) -> StationF:
         raise ConfigError('"publiee_depuis" must be at least 1')
     return StationF(
         enabled=_boolean(table, "actif", False),
+        searches=_strings(table, "recherches") or searches,
+        own_searches=bool(_strings(table, "recherches")),
+        pages_max=pages_max,
+        published_since=published_since,
+    )
+
+
+def _getro(table: Mapping[str, Any], searches: tuple[str, ...]) -> Getro:
+    pages_max = _integer(table, "pages_max", 3)
+    if pages_max < 1:
+        raise ConfigError('"pages_max" must be at least 1')
+    published_since = _integer(table, "publiee_depuis", 21)
+    if published_since < 1:
+        raise ConfigError('"publiee_depuis" must be at least 1')
+    boards = tuple(
+        board.strip().removeprefix("https://").removeprefix("http://").strip("/")
+        for board in _strings(table, "tableaux")
+    )
+    return Getro(
+        enabled=_boolean(table, "actif", False),
+        boards=tuple(board for board in boards if board),
         searches=_strings(table, "recherches") or searches,
         own_searches=bool(_strings(table, "recherches")),
         pages_max=pages_max,
@@ -483,6 +518,7 @@ def parse(
         preparation_model=_string(models, "preparation", "sonnet"),
         technical_preparation_model=_string(models, "preparation_technique", "opus"),
         station_f=_station_f(_table(data, "station_f"), searches),
+        getro=_getro(_table(data, "getro"), searches),
         catalogue=catalogue,
         companies=companies,
     )
@@ -551,6 +587,9 @@ def with_criteria(config: Config, replaced: Mapping[str, tuple[str, ...]]) -> Co
         station_f=config.station_f
         if config.station_f.own_searches
         else replace(config.station_f, searches=searches),
+        getro=config.getro
+        if config.getro.own_searches
+        else replace(config.getro, searches=searches),
     )
 
 

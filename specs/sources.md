@@ -527,3 +527,47 @@ site's `domain`, shown in the page's own address.
   `https://<host>/api/pcsx/position_details?position_id=<id>&domain=<domain>`: its
   `jobDescription` (plain, SRC-02) becomes the ad text. Unreadable details leave the ad
   without text.
+
+## Getro (job boards of venture capital portfolios)
+
+Many venture capital firms publish the ads of all their portfolio companies on one board
+hosted by Getro (for instance `talent.daphni.com`, `portfoliojobs.partechpartners.com`,
+`careers.speedinvest.com`). The board's page reads them from a public search address,
+`api.getro.com`, that needs no account; the board's `robots.txt` allows everything, with
+a crawl delay of one second. One source reads every board listed in `config.toml`.
+
+- **SRC-128** · Active only if turned on (CAT-15: User's choice, otherwise
+  `[getro] actif = true`). The boards are the hosts of `[getro] tableaux`. For each board
+  the source reads `https://<host>/jobs` and takes the board's collection number from the
+  page data (`network.id` in `__NEXT_DATA__`). A board whose page cannot be read or has no
+  number is skipped with a warning; the other boards are still read. No board readable:
+  source error.
+- **SRC-129** · On each board, one search per keyword (CONF-11): a POST to
+  `https://api.getro.com/api/v2/collections/<number>/search/jobs` (header
+  `Accept: application/json`) with `query`, `page` (from 0), `hitsPerPage` = 20 (the
+  site's maximum) and, when `[criteres] pays` holds known countries, the filter
+  `{"searchable_locations": [<country names>]}` (`fr` France, `gb` United Kingdom, `be`
+  Belgium, `de` Germany, `es` Spain, `it` Italy, `nl` Netherlands, `ch` Switzerland,
+  `lu` Luxembourg, `ie` Ireland, `pt` Portugal, `us` United States; other codes are
+  ignored; none known: no filter). At most `pages_max` pages; a search stops at an
+  incomplete page or once the announced total (`count`) is reached. Searches run as in
+  SRC-05. An ad found several times (same `id`, on any board) is kept once.
+- **SRC-130** · Kept only: ads created in the last `publiee_depuis` days (`created_at`,
+  seconds since 1970) whose `seniority` is not `internship`. An ad without a readable
+  date is kept.
+- **SRC-131** · From each ad: company = the organisation's `name`; title; location = its
+  `locations` joined with « , », followed by « télétravail total » (`work_mode` =
+  `remote`) or « télétravail partiel » (`hybrid`); link = its `url` (the company's own
+  ad), otherwise the board page `https://<host>/companies/<organisation slug>/jobs/<ad
+  slug>`; date = the day of `created_at` (UTC); salary, when the period is `year` and
+  the currency `EUR`, from the bounds in cents, written as in SRC-73; no text (see
+  SRC-132); source = `getro`. An ad without a title or an `id` is skipped (SRC-01).
+- **SRC-132** · The text of each **retained** ad is read from its board page
+  `https://<host>/companies/<organisation slug>/jobs/<ad slug>`: the job's `description`
+  in the page data (`initialState.jobs.currentJob`, plain, SRC-02). A page without it
+  leaves the ad without text. The source waits one second before each page of a board
+  (crawl delay).
+
+Consider boards (for instance `careers.serena.vc`, XAnge) are not read: their search
+address requires an anti-forgery token, so their portfolio companies are followed one
+by one instead (CAT-20).

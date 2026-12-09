@@ -85,6 +85,17 @@ pages_max = 3
 # Ads published in the last N days.
 publiee_depuis = 21
 
+[getro]
+# Job boards of venture capital portfolios hosted by Getro: the ads of every portfolio
+# company on one board. No credentials. Internships are left out.
+actif = false
+# Hosts of the boards.
+tableaux = ["talent.daphni.com", "portfoliojobs.partechpartners.com", "careers.speedinvest.com"]
+# Pages read per search and per board (20 ads per page).
+pages_max = 3
+# Ads published in the last N days.
+publiee_depuis = 21
+
 # No company here (CONF-12). Large groups and public bodies come with the tool
 # (catalogue/entreprises.toml): tick or untick them in the page's Options panel. Your own
 # companies (start-ups, small companies, anything else) are added by Claude through
