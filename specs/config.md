@@ -29,13 +29,13 @@ catalogue is shipped with the tool and User's own companies are in the local dat
   company and source: the words typed in the search box of the sites that cannot list
   all their ads (Workday SRC-41, SmartRecruiters SRC-35, Oracle SRC-86, SuccessFactors
   SRC-90, Phenom SRC-95, Avature SRC-97, Eightfold SRC-126, McKinsey SRC-62, France Travail SRC-11, Choisir le service public
-  SRC-20, Station F SRC-71, Getro SRC-129, Welcome to the Jungle SRC-134). Broad terms ("machine learning") rather
+  SRC-20, Station F SRC-71, Getro SRC-129). Broad terms ("machine learning") rather
   than titles: every ad found still has to pass `mots_cles` (FILT-01), and each term
   costs one search per company, so a short list keeps the number of requests low.
   The engine holds no default terms, since they depend on the job sought: the list is
   required, and a missing or empty list is rejected with a message saying to fill it
   (`config.exemple.toml` gives an example). A source's own `recherches` (`[france_travail]`, `[service_public]`,
-  `[station_f]`, `[getro]`, `[welcome_to_the_jungle]`), when given, replaces it for that source only.
+  `[station_f]`, `[getro]`), when given, replaces it for that source only.
 - **CONF-12** · `config.toml` lists no company: a `[[entreprises]]` array stops the
   engine with a message saying to run `moteur import-companies` (CLI-10), then to delete
   it from `config.toml`.
@@ -50,7 +50,7 @@ catalogue is shipped with the tool and User's own companies are in the local dat
   kept once; `pays` codes as CONF-10; `recherches` cannot be empty (CONF-11). An empty
   `mots_cles`, `exclusions` or `lieux` means "no filter", as in `config.toml`.
 - **CONF-15** · A source's own `recherches` (`[france_travail]`, `[service_public]`,
-  `[station_f]`, `[getro]`, `[welcome_to_the_jungle]`, CONF-11) still replaces the shared list for that source, whether the
+  `[station_f]`, `[getro]`, CONF-11) still replaces the shared list for that source, whether the
   shared list comes from `config.toml` or from the page.
 - **CONF-06** · `config.exemple.toml` is always a valid configuration.
 - **CONF-07** · Paths derive from the location of `config.toml`: the `moteur.sqlite3`
