@@ -70,3 +70,18 @@ def test_only_retained_ads_are_opened() -> None:
     (ad,) = add_details([JobAd("Exemple", "Ai Engineer", url=url, source="radancy")], [source])
     assert ad.description == "Texte"
     assert [u for u, _ in client.calls] == [url]
+
+
+@pytest.mark.spec("SRC-137")
+def test_ad_segment_written_in_the_site_language() -> None:
+    plan = """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://recrutement.axa.fr/catégorie/offresdemploi-tech-data-and-ia/3441/32379008/1</loc></url>
+<url><loc>https://recrutement.axa.fr/emploi/paris/data-scientist-f-h/3441/47630582400</loc></url>
+<url><loc>https://empleo.exemple.es/empleo/madrid/ingeniero-ia/1/2</loc></url>
+<url><loc>https://recrutement.axa.fr/emplois/paris/liste/3441/1</loc></url>
+</urlset>"""
+    ads = ads_radancy("AXA", plan)
+    assert [(o.title, o.location) for o in ads] == [
+        ("Data Scientist F H", "Paris"),
+        ("Ingeniero Ia", "Madrid"),
+    ]

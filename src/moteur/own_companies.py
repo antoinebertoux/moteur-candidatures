@@ -27,6 +27,7 @@ from moteur.sources.base import HttpClient, Source, SourceError
 from moteur.sources.cornerstone import SourceCornerstone
 from moteur.sources.eightfold import SourceEightfold
 from moteur.sources.gestmax import SourceGestmax
+from moteur.sources.jibe import SourceJibe
 from moteur.sources.join import SourceJoin
 from moteur.sources.magnet import SourceMagnet
 from moteur.sources.mckinsey import SourceMcKinsey
@@ -105,6 +106,8 @@ def source_for(
         return SourceCornerstone(client, target)
     if target.ats == "eightfold":
         return SourceEightfold(client, target)
+    if target.ats == "jibe":
+        return SourceJibe(client, target)
     if target.ats:
         return SourceAts(client, target, countries)
     return None

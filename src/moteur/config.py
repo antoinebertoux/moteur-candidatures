@@ -44,6 +44,7 @@ AtsType = Literal[
     "talentry",
     "join",
     "eightfold",
+    "jibe",
     "",
 ]
 

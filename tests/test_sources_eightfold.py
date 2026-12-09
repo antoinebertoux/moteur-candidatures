@@ -1,15 +1,20 @@
 """Eightfold career sites (SRC-125 to SRC-127)."""
 
+from typing import Any
+
 import pytest
 
 from moteur.collection import add_details
 from moteur.config import TargetCompany
 from moteur.models import JobAd
 from moteur.own_companies import source_for
+from moteur.sources.base import SourceError
 from moteur.sources.eightfold import (
     SourceEightfold,
     ads_eightfold,
+    ads_eightfold_legacy,
     eightfold_description,
+    eightfold_legacy_description,
     split_eightfold_address,
 )
 from tests.conftest import FakeClient
@@ -102,3 +107,100 @@ def test_eightfold_details_give_the_text() -> None:
     assert "Missions" in completed.description and "Profil" in completed.description
     unreadable = JobAd("DSM", "Poste", url=site.posting_url("7"), source="eightfold")
     assert source.add_details(unreadable).description == ""
+
+
+FORVIA = "https://jobs.faurecia.com/careers?domain=faurecia.com"
+JOB_PAGE = "https://jobs.faurecia.com/careers/job/"
+
+
+class _PcsxClosed(FakeClient):
+    """A site whose `/api/pcsx` answers HTTP 403 « PCSX is not enabled » (SRC-138)."""
+
+    def get_json(self, url, *, params=None, headers=None):  # type: ignore[no-untyped-def]
+        if "/api/pcsx/" in url:
+            self.calls.append((url, {}))
+            raise SourceError(
+                f'{url}: HTTP 403: {{"message": "PCSX is not enabled for this user."}}'
+            )
+        return super().get_json(url, params=params, headers=headers)
+
+
+def _legacy(ids: range, total: int) -> dict[str, Any]:
+    return {
+        "count": total,
+        "positions": [
+            {
+                "id": 563087400000000 + i,
+                "name": f"AI engineer {i}",
+                "location": "Nanterre, France",
+                "t_create": 1793007690,
+                "canonicalPositionUrl": f"{JOB_PAGE}{563087400000000 + i}",
+            }
+            for i in ids
+        ],
+    }
+
+
+@pytest.mark.spec("SRC-138")
+def test_eightfold_falls_back_to_the_older_address() -> None:
+    site = split_eightfold_address(FORVIA)
+    pages = {
+        site.legacy_search_url("data", 0): _legacy(range(10), 12),
+        site.legacy_search_url("data", 1): _legacy(range(10, 12), 12),
+    }
+    client = _PcsxClosed(pages)
+    target = TargetCompany(name="Forvia", ats="eightfold", identifier=FORVIA, searches=("data",))
+    ads = SourceEightfold(client, target).collect()
+    assert len(ads) == 12
+    assert "num=10" in site.legacy_search_url("data", 1)
+    assert "start=10" in site.legacy_search_url("data", 1)
+    assert site.legacy_search_url("data", 0).startswith(
+        "https://jobs.faurecia.com/api/apply/v2/jobs?domain=faurecia.com"
+    )
+
+
+@pytest.mark.spec("SRC-138")
+def test_eightfold_other_errors_stay_source_errors() -> None:
+    class _Down(FakeClient):
+        def get_json(self, url, *, params=None, headers=None):  # type: ignore[no-untyped-def]
+            raise SourceError(f"{url}: HTTP 500")
+
+    target = TargetCompany(name="Forvia", ats="eightfold", identifier=FORVIA, searches=("data",))
+    with pytest.raises(SourceError):
+        SourceEightfold(_Down({}), target).collect()
+
+
+@pytest.mark.spec("SRC-139", "SRC-01", "SRC-02")
+def test_eightfold_older_positions_and_details() -> None:
+    site = split_eightfold_address(FORVIA)
+    answer = _legacy(range(1, 2), 1)
+    answer["positions"].append(
+        {
+            "id": 5,
+            "name": "Sans lien",
+            "locations": ["Lyon, France"],
+            "job_description": "<p>Texte</p>",
+        }
+    )
+    answer["positions"].append({"name": "Sans id"})
+    first, second = ads_eightfold_legacy("Forvia", site, answer)
+    assert (first.title, first.location, first.published_on, first.description) == (
+        "AI engineer 1",
+        "Nanterre, France",
+        "2026-10-26",
+        "",
+    )
+    assert first.url == "https://jobs.faurecia.com/careers/job/563087400000001"
+    assert (second.location, second.description, second.url) == (
+        "Lyon, France",
+        "Texte",
+        "https://jobs.faurecia.com/careers/job/5",
+    )
+    client = _PcsxClosed(
+        {site.legacy_detail_url("563087400000001"): {"job_description": "<p>Missions</p>"}}
+    )
+    target = TargetCompany(name="Forvia", ats="eightfold", identifier=FORVIA, searches=("data",))
+    source = SourceEightfold(client, target)
+    assert source.add_details(first).description == "Missions"
+    assert source.add_details(second) is second
+    assert eightfold_legacy_description("pas du json") == ""

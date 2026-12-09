@@ -51,6 +51,8 @@
 #   eightfold: the Eightfold career page address with its domain
 #              (e.g. jobs.dsm-firmenich.com/careers?domain=dsm.com), searched with
 #              [criteres] recherches
+#   jibe: the host of a Jibe (iCIMS) career site (e.g. careers.se.com), searched with
+#         [criteres] recherches
 
 [[entreprises]]
 nom = "Thales"

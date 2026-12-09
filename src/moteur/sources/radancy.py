@@ -2,7 +2,8 @@
 
 Their search is forbidden to robots by `robots.txt`; the sitemap (`sitemap.xml`) and the
 ad pages are allowed. The sitemap gives each ad's address,
-`…/job/<city>/<title>/<organisation>/<number>`, from which a provisional title and
+`…/job/<city>/<title>/<organisation>/<number>` (`job` may be written `emploi` or
+`empleo`), from which a provisional title and
 location are taken; the page of the retained ads gives the rest.
 """
 
@@ -26,6 +27,10 @@ _DATA = re.compile(
 )
 
 
+# The ad segment of the address, in the site's language (SRC-50, SRC-137).
+AD_SEGMENTS = ("job", "emploi", "empleo")
+
+
 def _readable(segment: str) -> str:
     """« new-york » → « New York »."""
     return " ".join(word.capitalize() for word in segment.split("-") if word)
@@ -43,9 +48,10 @@ def ads_radancy(company: str, plan: str) -> list[JobAd]:
             continue
         address = element.text.strip()
         segments = [s for s in urlsplit(address).path.split("/") if s]
-        if "job" not in segments:
+        marker = next((s for s in segments if s in AD_SEGMENTS), "")
+        if not marker:
             continue
-        follow_up = segments[segments.index("job") + 1 :]
+        follow_up = segments[segments.index(marker) + 1 :]
         if len(follow_up) != 4 or not follow_up[1]:
             continue
         city, job_title = follow_up[0], follow_up[1]

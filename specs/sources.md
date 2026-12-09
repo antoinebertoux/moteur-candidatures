@@ -72,7 +72,7 @@ stays empty.
   | workable | `apply.workable.com/api/v1/widget/accounts/<id>?details=true` |
 
   Workday, Radancy, Welcome Kit, Talentsoft, Oracle, SuccessFactors, Phenom, Avature,
-  Magnet, Gestmax, Taleez, WeRecruit, Eightfold, the sitemap of offers, McKinsey and SNCF have
+  Magnet, Gestmax, Taleez, WeRecruit, Eightfold, Jibe, the sitemap of offers, McKinsey and SNCF have
   sections of their own below. A company without a supported ATS cannot become a
   source.
 - **SRC-33** · Greenhouse boards hosted in Europe (`job-boards.eu.greenhouse.io/<id>`):
@@ -141,6 +141,10 @@ robots by `robots.txt`; the sitemap and the ad pages are allowed.
 - **SRC-51** · The page of each **retained** ad is opened (as in SRC-24): its
   `JobPosting` data gives the exact title, the text (plain, SRC-02) and the publication
   date. A page without that data leaves the ad unchanged.
+- **SRC-137** · Some Radancy sites write the ad segment of SRC-50 in their own language
+  (AXA France, `recrutement.axa.fr/emploi/<city>/<title>/<organisation>/<number>`). The
+  segments `job`, `emploi` and `empleo` are all read as SRC-50's `job`; anything else is
+  still ignored.
 
 ## Sitemap of offers
 
@@ -530,6 +534,39 @@ site's `domain`, shown in the page's own address.
   `https://<host>/api/pcsx/position_details?position_id=<id>&domain=<domain>`: its
   `jobDescription` (plain, SRC-02) becomes the ad text. Unreadable details leave the ad
   without text.
+
+- **SRC-138** · Some Eightfold sites have not opened `/api/pcsx` (Forvia,
+  `jobs.faurecia.com/careers?domain=faurecia.com`): it answers HTTP 403 « PCSX is not
+  enabled ». When the first search page of a collection gets that answer, the source uses
+  the site's older public search address for the whole collection instead:
+  `https://<host>/api/apply/v2/jobs?domain=<domain>&query=<term>&start=<n>&num=10`, with
+  the same pages, limits and stops as SRC-126 (total = `count`). Any other error is a
+  source error as usual (SRC-03).
+- **SRC-139** · From each position of that older address: title = `name`; location =
+  `location`, otherwise its first `locations` entry; date = the day of `t_create`
+  (seconds since 1970); link = `canonicalPositionUrl`, otherwise
+  `https://<host>/careers/job/<id>`; text = its `job_description` (plain, SRC-02) when
+  the search gives it. The text of a **retained** ad still without one is read from
+  `https://<host>/api/apply/v2/jobs/<id>?domain=<domain>` (`job_description`); an
+  unreadable answer leaves the ad without text.
+
+## Jibe (iCIMS career sites)
+
+Career sites built on Jibe (for instance Schneider Electric, `careers.se.com`). The page
+queries a public search address of the same host, `/api/jobs`, which returns each ad
+with its full text.
+
+- **SRC-140** · The identifier is the career site host (`careers.se.com`; an address is
+  reduced to its host).
+- **SRC-141** · Each term of `[criteres] recherches` (CONF-11) is searched at
+  `https://<host>/api/jobs?keywords=<term>&page=<n>&limit=100`, pages counted from 1, at
+  most 5 pages; a search stops when a page has fewer than 100 ads or the announced total
+  (`totalCount`) is reached. Searches run as in SRC-05. An ad found by several keywords
+  (same `slug`) is kept once.
+- **SRC-142** · From each job's `data`: title = `title`; location = `full_location`,
+  otherwise « city, country »; date = the day of `posted_date`; text = `description`
+  (plain, SRC-02); link = `https://<host>/jobs/<slug>`. A job without a title or a
+  `slug` is skipped (SRC-01). No page is opened afterwards: the search gives the text.
 
 ## Getro (job boards of venture capital portfolios)
 
