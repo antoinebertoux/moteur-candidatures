@@ -75,8 +75,11 @@ stays empty.
   Magnet, Gestmax, Taleez, WeRecruit, Eightfold, the sitemap of offers, McKinsey and SNCF have
   sections of their own below. A company without a supported ATS cannot become a
   source.
-- **SRC-33** · Greenhouse boards hosted in Europe: an identifier written `eu:<id>` is
-  queried at `boards-api.eu.greenhouse.io/v1/boards/<id>/jobs?content=true`.
+- **SRC-33** · Greenhouse boards hosted in Europe (`job-boards.eu.greenhouse.io/<id>`):
+  an identifier written `eu:<id>` is queried at the same address as any other board,
+  `boards-api.greenhouse.io/v1/boards/<id>/jobs?content=true`, without the prefix.
+  Greenhouse has no separate EU host for its public API: `boards-api.eu.greenhouse.io`
+  does not exist, while the main API serves the EU boards.
 - **SRC-34** · Teamtailor career sites on the company's own domain: an identifier that
   contains a dot is the site's host (`careers.example.com`), and its feed is read at
   `<host>/jobs.rss`.

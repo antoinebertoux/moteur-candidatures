@@ -218,7 +218,7 @@ def test_two_server_errors_make_a_source_error() -> None:
 
 @pytest.mark.spec("SRC-33")
 def test_greenhouse_board_hosted_in_europe() -> None:
-    url = "https://boards-api.eu.greenhouse.io/v1/boards/sifflet/jobs"
+    url = "https://boards-api.greenhouse.io/v1/boards/sifflet/jobs"
     client = FakeClient({url: {"jobs": [{"title": "ML Engineer", "absolute_url": "https://x"}]}})
     target = TargetCompany(name="Sifflet", ats="greenhouse", identifier="eu:sifflet")
     assert [o.title for o in SourceAts(client, target).collect()] == ["ML Engineer"]

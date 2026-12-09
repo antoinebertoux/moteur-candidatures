@@ -40,7 +40,6 @@ PARAMETERS: dict[str, dict[str, str]] = {
 SMARTRECRUITERS_PAGE = 100
 SMARTRECRUITERS_PAGES_MAX = 5
 URL_SMARTRECRUITERS = "https://jobs.smartrecruiters.com/{id}/{ad}"
-GREENHOUSE_EU = "https://boards-api.eu.greenhouse.io/v1/boards/{id}/jobs"
 TEAMTAILOR_OWN_DOMAIN = "https://{id}/jobs.rss"
 EU_PREFIX = "eu:"
 
@@ -48,7 +47,7 @@ EU_PREFIX = "eu:"
 def ats_url(ats: str, identifier: str) -> str:
     """Address of a company's ads (SRC-30), with the EU and own-domain variants."""
     if ats == "greenhouse" and identifier.startswith(EU_PREFIX):
-        return GREENHOUSE_EU.format(id=identifier.removeprefix(EU_PREFIX))
+        return URLS[ats].format(id=identifier.removeprefix(EU_PREFIX))
     if ats == "teamtailor" and "." in identifier:
         return TEAMTAILOR_OWN_DOMAIN.format(id=identifier)
     return URLS[ats].format(id=identifier)
