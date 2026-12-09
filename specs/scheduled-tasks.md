@@ -81,8 +81,9 @@ Checked by hand.
   never accepts an interview slot and never creates a calendar event. It does not prepare
   follow-ups (Emploi 3) nor read the other job alerts (LinkedIn, Indeed, APEC: Emploi 2
   and 4).
-- **TACHE-18** · The task also reads the Welcome to the Jungle job alerts received in the
-  last 5 days (sender on `welcometothejungle.com`). Each ad they list is handled like an
+- **TACHE-18** · The task also reads the Welcome to the Jungle emails listing ads received
+  in the last 5 days (sender on `welcometothejungle.com`): job alerts and new ads of the
+  companies User follows. Each ad they list is handled like an
   ad found by Emploi 4: not proposed again if already in the database (TACHE-01), checked
   on its Welcome to the Jungle page (TACHE-02), kept only if it passes the calibration
   (TACHE-04, TACHE-07), and written as in TACHE-05 with `source` = "alerte WTTJ". The ad
