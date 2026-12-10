@@ -50,6 +50,8 @@ AtsType = Literal[
     "labanquepostale",
     "sfr",
     "lvmh",
+    "carrefour",
+    "slb",
     "",
 ]
 

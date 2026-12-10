@@ -2,6 +2,7 @@
 (SRC-145 to SRC-158), and SuccessFactors tiles and newer site (SRC-143, SRC-144)."""
 
 import json
+from collections.abc import Mapping
 from typing import Any
 
 import pytest
@@ -9,11 +10,14 @@ import pytest
 from moteur.config import TargetCompany
 from moteur.models import JobAd
 from moteur.own_companies import source_for
+from moteur.sources.base import SourceError
 from moteur.sources.bpce import SourceBpce, ads_bpce, bpce_body, complete_bpce
+from moteur.sources.carrefour import SourceCarrefour, ads_carrefour, carrefour_body
 from moteur.sources.labanquepostale import SourceLaBanquePostale, ads_lbp, complete_lbp, list_url
 from moteur.sources.lvmh import SourceLvmh, ads_lvmh, lvmh_body
 from moteur.sources.rte import SourceRte, ads_rte, rte_body
 from moteur.sources.sfr import SourceSfr, ads_sfr, complete_sfr
+from moteur.sources.slb import SourceSlb, ads_slb, slb_body, token_organization
 from moteur.sources.successfactors import (
     SourceSuccessFactors,
     ads_new_site,
@@ -22,6 +26,7 @@ from moteur.sources.successfactors import (
     is_new_site,
     new_site_body,
 )
+from moteur.sources.talentry import SourceTalentry
 from tests.conftest import FakeClient
 
 
@@ -390,3 +395,187 @@ def test_lvmh_search() -> None:
         "https://www.lvmh.com/fr/nous-rejoindre/nos-offres/ID0",
     )
     assert "Missions" in ad.description and "Profil" in ad.description
+
+
+# --- Carrefour ----------------------------------------------------------------------
+
+CARREFOUR = "recrute.carrefour.fr"
+CARREFOUR_URL = "https://3jkxsjmlvj.execute-api.eu-west-1.amazonaws.com/prod/offres"
+
+
+def _carrefour_result(i: int, **extra: Any) -> dict[str, Any]:
+    return {
+        "id": str(i),
+        "display_title": f"Data Scientist {i} (F/H)",
+        "slug": f"{i}-data-cdi-massy/",
+        "slugified_url": f"https://{CARREFOUR}/offres/{i}-data-cdi-massy/",
+        "is_extern": True,
+        "nom_ville": "MASSY",
+        "nom_dep": "Essonne",
+        "post_date_extern": "2026-11-20T13:07:00.000Z",
+        "competences_html": "<p>Missions &amp; profil</p>",
+        **extra,
+    }
+
+
+class HeaderClient(BodyClient):
+    """Also records the headers of each POST."""
+
+    def __init__(self, answers: dict[tuple[str, str], Any]) -> None:
+        super().__init__(answers)
+        self.headers: list[dict[str, str]] = []
+
+    def post_json(
+        self, url: str, *, body: Mapping[str, Any], headers: Mapping[str, str] | None = None
+    ) -> Any:
+        self.headers.append(dict(headers or {}))
+        self.bodies.append(dict(body))
+        return self.by_body.get((url, json.dumps(dict(body), sort_keys=True)))
+
+
+@pytest.mark.spec("SRC-160")
+def test_carrefour_search_pages_with_the_widget_key() -> None:
+    first = {"total": 102, "results": [_carrefour_result(i) for i in range(100)]}
+    second = {"total": 102, "results": [_carrefour_result(i) for i in range(100, 102)]}
+    client = HeaderClient(
+        {
+            _key(CARREFOUR_URL, carrefour_body("data", 0)): first,
+            _key(CARREFOUR_URL, carrefour_body("data", 1)): second,
+        }
+    )
+    target = TargetCompany(
+        name="Carrefour", ats="carrefour", identifier=CARREFOUR, searches=("data",)
+    )
+    source = source_for(target, client, ())
+    assert isinstance(source, SourceCarrefour)
+    assert len(source.collect()) == 102
+    assert client.bodies[1] == {"mots_cles": "data", "taille": 100, "debut": 100}
+    assert all(h.get("x-api-key") for h in client.headers)
+
+
+@pytest.mark.spec("SRC-161", "SRC-01", "SRC-02")
+def test_carrefour_results_become_ads() -> None:
+    answer = {
+        "results": [
+            _carrefour_result(1),
+            _carrefour_result(2, is_extern=False),
+            _carrefour_result(3, slug=""),
+            _carrefour_result(4, display_title=""),
+            _carrefour_result(5, slugified_url="", competences_html="", competences="Texte"),
+        ]
+    }
+    first, second = ads_carrefour("Carrefour", CARREFOUR, answer)
+    assert (first.title, first.location, first.published_on, first.description) == (
+        "Data Scientist 1 (F/H)",
+        "MASSY, Essonne",
+        "2026-11-20",
+        "Missions & profil",
+    )
+    assert first.url == f"https://{CARREFOUR}/offres/1-data-cdi-massy/"
+    assert second.url == f"https://{CARREFOUR}/offres/5-data-cdi-massy/"
+    assert second.description == "Texte"
+    assert ads_carrefour("Carrefour", CARREFOUR, None) == []
+
+
+# --- SLB ----------------------------------------------------------------------------
+
+SLB = "careers.slb.com"
+SLB_ORG = "schlumbergerproduction0cs2zrh7"
+SLB_SEARCH = f"https://platform.cloud.coveo.com/rest/search/v2?organizationId={SLB_ORG}"
+
+
+def _token(payload: dict[str, Any]) -> str:
+    import base64
+
+    body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    return f"eyJhbGciOiJIUzI1NiJ9.{body}.signature"
+
+
+def _slb_result(i: int, **raw: Any) -> dict[str, Any]:
+    uri = f"https://{SLB}/jobdescription.aspx?id=EF{i}-en_US 1"
+    return {
+        "title": f"Data Scientist {i}",
+        "clickUri": uri,
+        "raw": {"city": "Clamart", "country": ["France"], "jobposteddate": 1764734340000, **raw},
+    }
+
+
+class TokenClient(HeaderClient):
+    def __init__(self, token: object, answers: dict[tuple[str, str], Any]) -> None:
+        super().__init__(answers)
+        self.token = token
+
+    def get_json(self, url, *, params=None, headers=None):  # type: ignore[no-untyped-def]
+        assert url == f"https://{SLB}/coveo/rest/token"
+        return self.token
+
+
+@pytest.mark.spec("SRC-162")
+def test_slb_search_uses_the_site_token() -> None:
+    token = _token({"organization": SLB_ORG})
+    first = {"totalCount": 101, "results": [_slb_result(i) for i in range(100)]}
+    second = {"totalCount": 101, "results": [_slb_result(100)]}
+    client = TokenClient(
+        {"token": token},
+        {
+            _key(SLB_SEARCH, slb_body("data", 0)): first,
+            _key(SLB_SEARCH, slb_body("data", 1)): second,
+        },
+    )
+    target = TargetCompany(name="SLB", ats="slb", identifier=SLB, searches=("data",))
+    source = source_for(target, client, ())
+    assert isinstance(source, SourceSlb)
+    assert len(source.collect()) == 101
+    assert client.headers[0] == {"Authorization": f"Bearer {token}"}
+    assert client.bodies[0]["cq"] == '@source==$"ATS_Jobs_Source - Prod"'
+    assert token_organization("not a token") == ""
+    with pytest.raises(SourceError):
+        SourceSlb(TokenClient({}, {}), target).collect()
+
+
+@pytest.mark.spec("SRC-163", "SRC-01")
+def test_slb_results_become_ads() -> None:
+    answer = {
+        "results": [
+            _slb_result(1),
+            _slb_result(2, city="Multi-Location", country=["India"]),
+            {"title": "", "clickUri": "https://x"},
+        ]
+    }
+    first, second = ads_slb("SLB", answer)
+    assert (first.title, first.location, first.published_on, first.url) == (
+        "Data Scientist 1",
+        "Clamart, France",
+        "2025-12-03",
+        f"https://{SLB}/jobdescription.aspx?id=EF1-en_US",
+    )
+    assert second.location == "India"
+    assert ads_slb("SLB", None) == []
+
+
+# --- Talentry, newer sites ----------------------------------------------------------
+
+LEROY = "recrute.leroymerlin.fr"
+
+
+class NewerTalentryClient(FakeClient):
+    def post_json(self, url, *, body, headers=None):  # type: ignore[no-untyped-def]
+        self.calls.append((url, dict(body)))
+        if url.endswith("/api/search"):
+            raise SourceError(f"{url}: HTTP 404")
+        offers = [{"id": "876413", "title": "Data Scientist (H/F)", "location": "Lille (59000)"}]
+        return {"jobs": {"totalCount": 1, "offers": offers}}
+
+
+@pytest.mark.spec("SRC-159")
+def test_newer_talentry_sites_use_the_internal_address() -> None:
+    client = NewerTalentryClient({})
+    target = TargetCompany(name="Leroy Merlin", ats="talentry", identifier=LEROY)
+    source = source_for(target, client, ())
+    assert isinstance(source, SourceTalentry)
+    (ad,) = source.collect()
+    assert ad.url == f"https://{LEROY}/jobs/876413"
+    assert [url for url, _ in client.calls] == [
+        f"https://{LEROY}/api/search",
+        f"https://{LEROY}/internal-gw/search",
+    ]

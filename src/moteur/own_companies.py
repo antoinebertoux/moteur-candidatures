@@ -25,6 +25,7 @@ from moteur.sources.ats import SourceAts
 from moteur.sources.avature import SourceAvature
 from moteur.sources.base import HttpClient, Source, SourceError
 from moteur.sources.bpce import SourceBpce
+from moteur.sources.carrefour import SourceCarrefour
 from moteur.sources.cornerstone import SourceCornerstone
 from moteur.sources.eightfold import SourceEightfold
 from moteur.sources.gestmax import SourceGestmax
@@ -41,6 +42,7 @@ from moteur.sources.rippling import SourceRippling
 from moteur.sources.rte import SourceRte
 from moteur.sources.sfr import SourceSfr
 from moteur.sources.sitemap import SourceSitemap
+from moteur.sources.slb import SourceSlb
 from moteur.sources.sncf import SourceSncf
 from moteur.sources.successfactors import SourceSuccessFactors
 from moteur.sources.taleez import SourceTaleez
@@ -123,6 +125,10 @@ def source_for(
         return SourceSfr(client, target)
     if target.ats == "lvmh":
         return SourceLvmh(client, target)
+    if target.ats == "carrefour":
+        return SourceCarrefour(client, target)
+    if target.ats == "slb":
+        return SourceSlb(client, target)
     if target.ats:
         return SourceAts(client, target, countries)
     return None

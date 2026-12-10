@@ -84,11 +84,12 @@ def test_workday_sites_refusing_with_429_are_reported_in_one_line(
     with caplog.at_level("WARNING"):
         assert query_sources(sources) == [ad]
     messages = [record.getMessage() for record in caplog.records]
-    assert messages == [
-        "Source workday:Thales skipped: https://thales.test/jobs: HTTP 500",
+    # Sources run in parallel: their own warnings come in any order, the summary last.
+    assert sorted(messages[:2]) == [
         "Source talentsoft:EDF skipped: https://edf.test/rss: HTTP 429",
-        "2 Workday sites refuse automated access (HTTP 429): Ipsen, Sanofi",
+        "Source workday:Thales skipped: https://thales.test/jobs: HTTP 500",
     ]
+    assert messages[2:] == ["2 Workday sites refuse automated access (HTTP 429): Ipsen, Sanofi"]
 
 
 @pytest.mark.spec("COL-03")

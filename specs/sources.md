@@ -514,6 +514,11 @@ public search address of the same host, `https://<host>/api/search`, without any
 - **SRC-121** · The page of each **retained** ad is opened (as in SRC-24): the
   `description` of its job posting (the page's structured data, plain SRC-02) becomes the
   ad text. A page without it leaves the ad unchanged.
+- **SRC-159** · Newer Talentry sites (`recrute.leroymerlin.fr`) answer
+  `https://<host>/api/search` with HTTP 404 and serve the same answer at
+  `https://<host>/internal-gw/search`. When the first page answers HTTP 404, the source asks
+  that address instead, with the same body and rules (SRC-119, SRC-120), and the link of
+  each offer is `https://<host>/jobs/<id>`; its page is read as in SRC-121.
 
 ## JOIN
 
@@ -676,6 +681,47 @@ page queries a public search address of the same host.
   `https://<host>/fr/nous-rejoindre/nos-offres/<objectID>`; text = `description`,
   `jobResponsabilities` and `profile` (plain, SRC-02), one after the other. A hit without
   name or `objectID` is skipped (SRC-01). No page is opened afterwards.
+
+## Carrefour
+
+The group's job offers, `recrute.carrefour.fr/offres/`. The page's search widget asks a
+search address hosted on AWS, `3jkxsjmlvj.execute-api.eu-west-1.amazonaws.com/prod/offres`,
+with an access key written in the widget's own code, which every visitor's browser sends.
+User agreed to the engine using that key (10/12/2026).
+
+- **SRC-160** · The identifier is the site host (`recrute.carrefour.fr`). Each term of
+  `[criteres] recherches` (CONF-11) is searched with a POST to that address of
+  `{"mots_cles": <term>, "taille": 100, "debut": <offset>}`, header `x-api-key` = the
+  widget's key, at most 5 pages per term; a search stops when a page is incomplete or the
+  announced `total` is reached. Searches run as in SRC-05. An ad found by several
+  keywords (same link) is kept once.
+- **SRC-161** · From each of `results` open to outside candidates (`is_extern` true; the
+  others are internal moves): title = `display_title`; link = `slugified_url`, otherwise
+  `https://<host>/offres/<slug>`; location = « `nom_ville`, `nom_dep` »; date = the day of
+  `post_date_extern`; text = `competences_html`, otherwise `competences` (plain, SRC-02).
+  A result without title or `slug` is skipped (SRC-01). No page is opened afterwards.
+
+## SLB
+
+The group's job offers, `careers.slb.com/job-listing`, a Coveo search. The site hands
+every visitor an anonymous search token from a public address of the same host. User
+agreed to the engine using it (10/12/2026). The index holds no ad text, and the ad pages
+show none either: SLB ads have a title, a place and a date only.
+
+- **SRC-162** · The identifier is the site host (`careers.slb.com`). The source reads the
+  token from `https://<host>/coveo/rest/token` (`token`) and the Coveo organization from
+  the token's payload (`organization`); without them the source fails with a source
+  error. Each term of `[criteres] recherches` (CONF-11) is searched with a POST to
+  `https://platform.cloud.coveo.com/rest/search/v2?organizationId=<organization>`
+  (header `Authorization: Bearer <token>`) of `q` = the term, `searchHub` =
+  `CoveoJobsHub`, `numberOfResults` = 100, `firstResult` = the offset and `cq` limiting
+  the search to the job source (`@source==$"ATS_Jobs_Source - Prod"`), at most 5 pages per
+  term, stopping on an incomplete page or at `totalCount`. Searches run as in SRC-05. The same link is kept once.
+- **SRC-163** · From each of `results`: title; link = `clickUri` up to its first space
+  (the index appends « 1 »); location = « `raw.city`, first of `raw.country` », the city
+  left out when it is « Multi-Location »; date = the day of `raw.jobposteddate`
+  (milliseconds since 1970). A result without title or link is skipped (SRC-01). No page
+  is opened afterwards.
 
 ## Getro (job boards of venture capital portfolios)
 
