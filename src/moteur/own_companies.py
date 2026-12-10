@@ -24,17 +24,22 @@ from moteur.selection import Choice
 from moteur.sources.ats import SourceAts
 from moteur.sources.avature import SourceAvature
 from moteur.sources.base import HttpClient, Source, SourceError
+from moteur.sources.bpce import SourceBpce
 from moteur.sources.cornerstone import SourceCornerstone
 from moteur.sources.eightfold import SourceEightfold
 from moteur.sources.gestmax import SourceGestmax
 from moteur.sources.jibe import SourceJibe
 from moteur.sources.join import SourceJoin
+from moteur.sources.labanquepostale import SourceLaBanquePostale
+from moteur.sources.lvmh import SourceLvmh
 from moteur.sources.magnet import SourceMagnet
 from moteur.sources.mckinsey import SourceMcKinsey
 from moteur.sources.oracle import SourceOracle
 from moteur.sources.phenom import SourcePhenom
 from moteur.sources.radancy import SourceRadancy
 from moteur.sources.rippling import SourceRippling
+from moteur.sources.rte import SourceRte
+from moteur.sources.sfr import SourceSfr
 from moteur.sources.sitemap import SourceSitemap
 from moteur.sources.sncf import SourceSncf
 from moteur.sources.successfactors import SourceSuccessFactors
@@ -108,6 +113,16 @@ def source_for(
         return SourceEightfold(client, target)
     if target.ats == "jibe":
         return SourceJibe(client, target)
+    if target.ats == "bpce":
+        return SourceBpce(client, target)
+    if target.ats == "rte":
+        return SourceRte(client, target)
+    if target.ats == "labanquepostale":
+        return SourceLaBanquePostale(client, target)
+    if target.ats == "sfr":
+        return SourceSfr(client, target)
+    if target.ats == "lvmh":
+        return SourceLvmh(client, target)
     if target.ats:
         return SourceAts(client, target, countries)
     return None

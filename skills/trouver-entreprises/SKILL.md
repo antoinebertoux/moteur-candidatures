@@ -60,6 +60,7 @@ and the tool behind it. Supported tools and what `identifiant` is:
 | `sncf` | the SNCF group's site, `emploi.sncf.com` | the group company's number in the site's « company » filter (`6684` SNCF Réseau, `6685` SNCF Voyageurs) |
 | `eightfold` | an Eightfold career site (calls `/api/pcsx`, e.g. `jobs.dsm-firmenich.com/careers?domain=dsm.com`) | the address with its `domain` |
 | `jibe` | a Jibe (iCIMS) career site answering `/api/jobs` (e.g. `careers.se.com`) | the site's host |
+| `bpce`, `rte`, `labanquepostale`, `sfr`, `lvmh` | the group's own career site (`recrutement.bpce.fr`, `www.rte-france.com`, `www.labanquepostale.com`, `recrutement.sfr.com`, `www.lvmh.com`) | the site's host |
 | `taleez` | a Taleez career site (`<x>.taleez.com`, ad links `taleez.com/apply/…`) | the host (e.g. `tehtris.taleez.com`) |
 | `werecruit` | a WeRecruit career site (`careers.werecruit.io/<language>/<company>`) | that address with its language, as shown in the browser (e.g. `careers.werecruit.io/en/unseenlabs`) |
 | `cornerstone` | a Cornerstone OnDemand career site (`<x>.csod.com/ux/ats/careersite/<n>/home?c=<x>`) | that address, as shown in the browser |

@@ -72,7 +72,7 @@ stays empty.
   | workable | `apply.workable.com/api/v1/widget/accounts/<id>?details=true` |
 
   Workday, Radancy, Welcome Kit, Talentsoft, Oracle, SuccessFactors, Phenom, Avature,
-  Magnet, Gestmax, Taleez, WeRecruit, Eightfold, Jibe, the sitemap of offers, McKinsey and SNCF have
+  Magnet, Gestmax, Taleez, WeRecruit, Eightfold, Jibe, BPCE, RTE, La Banque Postale, SFR, LVMH, the sitemap of offers, McKinsey and SNCF have
   sections of their own below. A company without a supported ATS cannot become a
   source.
 - **SRC-33** · Greenhouse boards hosted in Europe (`job-boards.eu.greenhouse.io/<id>`):
@@ -335,6 +335,30 @@ their RSS feeds (`/services/`) are not.
   `jobdescription` block (plain, SRC-02) becomes the ad text. A page without that block
   leaves the ad unchanged.
 
+- **SRC-143** · Some SuccessFactors sites show their results as tiles instead of a
+  table (Servier, Bouygues Telecom): one `job-tile` per ad, its title link of class
+  `jobTitle-link` (other classes and attributes around it), its location in the field
+  `job-<id>-desktop-section-location-value` when there is one. Both layouts are looked
+  for on every page; an ad shown twice (desktop and mobile copies) is kept once. The
+  announced total of a tile page is the last number of its results label (« Affichage
+  de 1 sur 30 parmi 95 offres » → 95). Tile pages may hold more or fewer than 25 ads: a
+  search stops when a page holds fewer ads than the first one, or when the total is
+  reached.
+- **SRC-144** · Sites on SAP's newer career site (Worldline) show neither rows nor tiles:
+  their search page only loads a script, `reactWidgetLoader`. When the first search page
+  of a collection has no row nor tile and loads that script, the source reads the site's
+  public search address instead, `https://<host>/services/recruiting/v1/jobs`, with a
+  POST of `{"locale": "en_US", "pageNumber": <n>, "keywords": <term>, "sortBy": "",
+  "location": "", "facetFilters": {}, "brand": "", "skills": [], "categoryId": 0,
+  "alertId": "", "rcmCandidateId": ""}`, pages counted from 0, 10 ads per page, at most
+  10 pages per term, stopping on an incomplete page or at `totalJobs`. The country filter
+  of SRC-90 is not sent (the location filter `lieux` still applies). From each result's
+  `response`: title = `unifiedStandardTitle`; location = its `jobLocationShort` entries
+  joined with « ; »; date = `unifiedStandardStart` (« 10/14/26 » → `2026-10-14`); link =
+  `https://<host>/<brandUrl>/job/<urlTitle>/<id>-<locale>/` (`default` when `brandUrl`
+  is empty, the first of `supportedLocales`, else `en_US`); no text (their pages build
+  it in the browser). A result without title or id is skipped (SRC-01).
+
 ## Phenom
 
 Career sites built on Phenom (for instance `careers.bcg.com/global/en`). The page
@@ -567,6 +591,90 @@ with its full text.
   otherwise « city, country »; date = the day of `posted_date`; text = `description`
   (plain, SRC-02); link = `https://<host>/jobs/<slug>`. A job without a title or a
   `slug` is skipped (SRC-01). No page is opened afterwards: the search gives the text.
+
+## Groupe BPCE
+
+The group's career site, `recrutement.bpce.fr` (Natixis, Banque Populaire, Caisse
+d'Epargne…). Its page queries a public search address of the same host.
+
+- **SRC-145** · The identifier is the site host (`recrutement.bpce.fr`). Each term of
+  `[criteres] recherches` (CONF-11) is searched with a POST to
+  `https://<host>/app/wp-json/bpce/v1/search/jobs` of `{"lang": "fr", "keyword": <term>,
+  "from": <offset>, "size": 50}`, at most 5 pages per term; a search stops when a page is
+  incomplete or the announced total (`data.total`) is reached. Searches run as in SRC-05.
+  An ad found by several keywords (same `post_id`) is kept once.
+- **SRC-146** · From each of `data.items`: title; location = `localisation`; link =
+  `https://<host><link.url>?id=<post_id>` (the page ignores the `id`, which SRC-147 needs).
+  An item without title, link or `post_id` is skipped (SRC-01).
+- **SRC-147** · The details of each **retained** ad are read from
+  `https://<host>/app/wp-json/bpce/v1/posts/?lang=fr&_uid=job-<post_id>`: text =
+  `content.main.text` (plain, SRC-02); date = `content.microdatas.datePosted`. Unreadable
+  details leave the ad unchanged.
+
+## RTE
+
+The career site of RTE, `www.rte-france.com/carrieres/recrutement`. Its page asks a
+public address of the same host for the whole list.
+
+- **SRC-148** · The identifier is the site host (`www.rte-france.com`). The source sends
+  a POST to `https://<host>/espace-carriere/filter` of `{"page": <n>, "ieg": false,
+  "length": 100, "sort": "date"}`, pages counted from 1, at most 5 pages, stopping on an
+  incomplete page or at `offres.count`. No keyword: the list is short (about a hundred
+  ads).
+- **SRC-149** · From each of `offres.items` that has a `url` (the others are promotional
+  tiles): title; link = `url`; location = « `departement`, `region` »; date = the day of
+  `date` (seconds since 1970).
+- **SRC-150** · The page of each **retained** ad is opened and read as in SRC-51
+  (`JobPosting` data: title, text, date).
+
+## La Banque Postale
+
+The bank's own career pages, `www.labanquepostale.com/candidats/offres-d-emploi/`, a
+list of a few hundred ads, four per page.
+
+- **SRC-151** · The identifier is the site host (`www.labanquepostale.com`). The source
+  reads `https://<host>/candidats/offres-d-emploi/nos-offres-d-emploi.html`, then
+  `…/nos-offres-d-emploi.p-<n>.html` for n = 2, 3…, at most 100 pages, and stops at the
+  first page without an ad. No keyword.
+- **SRC-152** · Each ad is a block `m-jobOffer__push`: title = its `h3`; location = the
+  first `span` of its `m-jobOffer__push__infos`; link = its address containing `.job-`.
+  A block without title or link is skipped (SRC-01); the same link is kept once.
+- **SRC-153** · The page of each **retained** ad is opened (as in SRC-24): its blocks
+  `o-jobOffer-details__content` (plain, SRC-02), one after the other, become the ad
+  text. A page without them leaves the ad unchanged.
+
+## SFR
+
+The career site of SFR (Altice France), `recrutement.sfr.com`, a list of 20 ads per
+page.
+
+- **SRC-154** · The identifier is the site host (`recrutement.sfr.com`). The source reads
+  `https://<host>/offer/page/<n>` for n = 1, 2…, at most 60 pages, and stops at the first
+  page without an ad or whose ads were all seen already. No keyword: the site's search
+  keeps its state in a session.
+- **SRC-155** · Each ad is a table row: title = the `h4` of its link `/offer/view/<id>`;
+  link = `https://<host>/offer/view/<id>`; date = « Date de publication » (« 08/12/2026 »
+  → `2026-12-08`); location = « Département / ville » as shown (« Isère / ECHIROLLES »).
+  A row without title is skipped (SRC-01).
+- **SRC-156** · The page of each **retained** ad is opened (as in SRC-24): its `main`
+  block (plain, SRC-02) becomes the ad text. A page without it leaves the ad unchanged.
+
+## LVMH
+
+The group's job offers, `www.lvmh.com/fr/nous-rejoindre/nos-offres` (every Maison). The
+page queries a public search address of the same host.
+
+- **SRC-157** · The identifier is the site host (`www.lvmh.com`). Each term of
+  `[criteres] recherches` (CONF-11) is searched with a POST to `https://<host>/api/search`
+  of `{"queries": [{"indexName": "PRD-fr-fr-timestamp-desc", "params": {"filters":
+  "category:job", "hitsPerPage": 50, "page": <n>, "query": <term>}}]}`, pages counted from
+  0, at most 5 pages, stopping at the announced number of pages (`nbPages`). Searches run
+  as in SRC-05. An ad found by several keywords (same `objectID`) is kept once.
+- **SRC-158** · From each of `results[0].hits`: title = `name`; location = « `city`, `country` »; date = the day
+  of `publicationTimestamp` (seconds since 1970); link =
+  `https://<host>/fr/nous-rejoindre/nos-offres/<objectID>`; text = `description`,
+  `jobResponsabilities` and `profile` (plain, SRC-02), one after the other. A hit without
+  name or `objectID` is skipped (SRC-01). No page is opened afterwards.
 
 ## Getro (job boards of venture capital portfolios)
 

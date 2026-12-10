@@ -53,6 +53,8 @@
 #              [criteres] recherches
 #   jibe: the host of a Jibe (iCIMS) career site (e.g. careers.se.com), searched with
 #         [criteres] recherches
+#   bpce, rte, labanquepostale, sfr, lvmh: readers of one group's own career site;
+#         identifiant = the site's host
 
 [[entreprises]]
 nom = "Thales"

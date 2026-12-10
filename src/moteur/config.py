@@ -45,6 +45,11 @@ AtsType = Literal[
     "join",
     "eightfold",
     "jibe",
+    "bpce",
+    "rte",
+    "labanquepostale",
+    "sfr",
+    "lvmh",
     "",
 ]
 
