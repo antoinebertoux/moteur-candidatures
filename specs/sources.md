@@ -652,10 +652,11 @@ page.
   `https://<host>/offer/page/<n>` for n = 1, 2…, at most 60 pages, and stops at the first
   page without an ad or whose ads were all seen already. No keyword: the site's search
   keeps its state in a session.
-- **SRC-155** · Each ad is a table row: title = the `h4` of its link `/offer/view/<id>`;
+- **SRC-155** · Each ad is a table cell `th` (the page writes no `tr` around its cells):
+  title = the `h4` of its link `/offer/view/<id>`;
   link = `https://<host>/offer/view/<id>`; date = « Date de publication » (« 08/12/2026 »
   → `2026-12-08`); location = « Département / ville » as shown (« Isère / ECHIROLLES »).
-  A row without title is skipped (SRC-01).
+  A cell without title is skipped (SRC-01).
 - **SRC-156** · The page of each **retained** ad is opened (as in SRC-24): its `main`
   block (plain, SRC-02) becomes the ad text. A page without it leaves the ad unchanged.
 

@@ -14,7 +14,8 @@ from moteur.sources.base import HttpClient, plain_text
 from moteur.sources.talentsoft import host_of
 
 PAGES_MAX = 60
-_ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.DOTALL)
+# Each ad is a `th` cell; the page writes no `tr` around them (SRC-155).
+_CELL = re.compile(r"<th\b")
 _LINK = re.compile(r'<a href="(/offer/view/\d+)"[^>]*>\s*<h4>(.*?)</h4>', re.DOTALL)
 _DATE = re.compile(r"Date de publication\s*:.*?(\d{2})/(\d{2})/(\d{4})", re.DOTALL)
 _PLACE = re.compile(r"D[ée]partement\s*/\s*ville\s*:\s*<span[^>]*>(.*?)</span>", re.DOTALL)
@@ -24,7 +25,7 @@ _MAIN = re.compile(r"<main\b[^>]*>(.*?)</main>", re.DOTALL)
 def ads_sfr(company: str, host: str, page: str) -> list[JobAd]:
     """The ads of a list page (SRC-155)."""
     ads = []
-    for row in _ROW.findall(page):
+    for row in _CELL.split(page)[1:]:
         link = _LINK.search(row)
         if not link or not plain_text(link.group(2)):
             continue

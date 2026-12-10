@@ -307,9 +307,10 @@ SFR = "recrutement.sfr.com"
 
 def _sfr_page(ids: range) -> str:
     rows = "".join(
-        f'<tr><th><a href="/offer/view/{i}" title="Détail"><h4>Data Scientist {i}</h4></a>'
+        f'<th class="align-left"><a href="/offer/view/{i}" title="Détail">'
+        f"<h4>Data Scientist {i}</h4></a>"
         f"<ul><li>Date de publication : <span>08/12/2026</span></li>"
-        f'<li>Département / ville : <span class="bolder">Paris / PARIS</span></li></ul></th></tr>'
+        f'<li>Département / ville : <span class="bolder">Paris / PARIS</span></li></ul></th>'
         for i in ids
     )
     return f"<table>{rows}</table>"
@@ -334,7 +335,7 @@ def test_sfr_reads_pages_until_nothing_new() -> None:
         "2026-12-08",
         "https://recrutement.sfr.com/offer/view/0",
     )
-    assert ads_sfr("SFR", SFR, "<tr><td>rien</td></tr>") == []
+    assert ads_sfr("SFR", SFR, "<th>rien</th>") == []
 
 
 @pytest.mark.spec("SRC-156", "SRC-02")
